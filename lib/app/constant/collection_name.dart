@@ -23,4 +23,6 @@ class CollectionName {
   static const String myContacts = "my_contacts";
   static const String policySettings = "policy_settings";
   static const String movies = "movies";
+  static const String youths = "youths";
+  static const String youthStatuses = "youth_statuses";
 }

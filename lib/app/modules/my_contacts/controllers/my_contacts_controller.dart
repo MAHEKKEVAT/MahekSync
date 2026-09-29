@@ -27,7 +27,6 @@ class MyContactsController extends GetxController {
   final importSkipped = 0.obs;
   final importUpdated = 0.obs;
 
-  // New states for Filter and Sort options [cite: 349]
   final currentFilter = ContactFilter.all.obs;
   final currentSort = ContactSort.nameAsc.obs;
 
@@ -72,7 +71,7 @@ class MyContactsController extends GetxController {
       },
       onError: (error) {
         isLoading.value = false;
-        print("FIRESTORE ERROR: $error"); // <-- ADD THIS TO SEE THE LINK!
+        print("FIRESTORE ERROR: $error");
       },
     );
   }

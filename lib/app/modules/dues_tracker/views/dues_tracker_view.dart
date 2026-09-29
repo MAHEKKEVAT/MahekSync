@@ -1,4 +1,3 @@
-
 // ═══════════════════════════════════════════════════════════════════════════
 
 import 'dart:math';
@@ -9,18 +8,18 @@ import 'package:intl/intl.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
-import '../controllers/dues_tracker_controller.dart';
-import '../../../utils/app_colors.dart';
-import '../../../utils/dark_theme_provider.dart';
-import '../../../utils/font_family.dart';
-import '../../../utils/mahek_responsive.dart';
-import '../../../widgets/global_widgets.dart';
-import '../../../widgets/network_image_widget.dart';
-import '../../../widgets/text_widget.dart';
-import '../../../widgets/text_field_widget.dart';
-import '../../../constant/round_shape_button.dart';
-import '../../../models/dues_tracker_model.dart';
-import '../../../models/payment_method_model.dart';
+import 'package:maheksync/app/modules/dues_tracker/controllers/dues_tracker_controller.dart';
+import 'package:maheksync/app/utils/app_colors.dart';
+import 'package:maheksync/app/utils/dark_theme_provider.dart';
+import 'package:maheksync/app/utils/font_family.dart';
+import 'package:maheksync/app/utils/mahek_responsive.dart';
+import 'package:maheksync/app/widgets/global_widgets.dart';
+import 'package:maheksync/app/widgets/network_image_widget.dart';
+import 'package:maheksync/app/widgets/text_widget.dart';
+import 'package:maheksync/app/widgets/text_field_widget.dart';
+import 'package:maheksync/app/constant/round_shape_button.dart';
+import 'package:maheksync/app/models/dues_tracker_model.dart';
+import 'package:maheksync/app/models/payment_method_model.dart';
 
 class DuesTrackerView extends GetView<DuesTrackerController> {
   const DuesTrackerView({super.key});
@@ -41,7 +40,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                 // --- FIXED HEADER PORTION ---
                 _buildHeroSection(context, isDark),
                 _buildToolbar(context, isDark),
-                const SizedBox(height: 12),
+                spaceH(height: 12),
 
                 // --- SCROLLABLE CONTENT PORTION ---
                 Expanded(
@@ -123,10 +122,10 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                 colors: [
                   isDark
                       ? AppThemeData.surfaceObsidian.withOpacity(0.65)
-                      : Colors.white.withOpacity(0.75),
+                      : AppThemeData.grey1.withOpacity(0.75),
                   isDark
                       ? AppThemeData.surfaceDeep.withOpacity(0.8)
-                      : Colors.white.withOpacity(0.55),
+                      : AppThemeData.grey2.withOpacity(0.55),
                 ],
               ),
               borderRadius: BorderRadius.circular(32),
@@ -159,10 +158,10 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                           gradient: AppThemeData.geminiGradient,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           SolarIconsBold.wallet,
                           size: 24,
-                          color: Colors.white,
+                          color: AppThemeData.primaryWhite,
                         ),
                       ),
                       spaceW(width: 12),
@@ -179,7 +178,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  spaceH(height: 24),
                   Obx(() {
                     if (!isMobile) {
                       return Row(
@@ -189,13 +188,13 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                             SolarIconsBold.arrowUp, AppThemeData.danger300,
                             count: controller.oweCount.value,
                           ),
-                          const SizedBox(width: 12),
+                          spaceW(width: 12),
                           _buildStatItem(
                             isDark, 'They Owe Me', controller.totalTakeAmount.value,
                             SolarIconsBold.arrowDown, AppThemeData.success300,
                             count: controller.takeCount.value,
                           ),
-                          const SizedBox(width: 12),
+                          spaceW(width: 12),
                           _buildStatItem(
                             isDark, 'Net Balance', controller.netBalance.value.abs(),
                             controller.netBalance.value >= 0
@@ -206,13 +205,13 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                                 : AppThemeData.danger300,
                             isNet: true,
                           ),
-                          const SizedBox(width: 12),
+                          spaceW(width: 12),
                           _buildStatItem(
                             isDark, 'Pending', controller.pendingCount.value.toDouble(),
                             SolarIconsBold.clockCircle, AppThemeData.pending300,
                             isCount: true,
                           ),
-                          const SizedBox(width: 12),
+                          spaceW(width: 12),
                           _buildStatItem(
                             isDark, 'Overdue', controller.overdueCount.value.toDouble(),
                             SolarIconsBold.dangerTriangle, AppThemeData.neonRed,
@@ -231,7 +230,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                                 SolarIconsBold.arrowUp, AppThemeData.danger300,
                                 count: controller.oweCount.value,
                               ),
-                              const SizedBox(width: 12),
+                              spaceW(width: 12),
                               _buildStatItem(isDark, 'They Owe Me', controller.totalTakeAmount.value,
                                 SolarIconsBold.arrowDown, AppThemeData.success300,
                                 count: controller.takeCount.value,
@@ -251,7 +250,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                             _buildStatItem(isDark, 'Pending', controller.pendingCount.value.toDouble(),
                               SolarIconsBold.clockCircle, AppThemeData.pending300, isCount: true,
                             ),
-                            const SizedBox(width: 12),
+                            spaceW(width: 12),
                             _buildStatItem(isDark, 'Overdue', controller.overdueCount.value.toDouble(),
                               SolarIconsBold.dangerTriangle, AppThemeData.neonRed, isCount: true,
                             ),
@@ -278,7 +277,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
       decoration: BoxDecoration(
         color: isDark
             ? AppThemeData.surfaceElevated.withOpacity(0.4)
-            : Colors.white.withOpacity(0.3),
+            : AppThemeData.grey2.withOpacity(0.3),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withOpacity(0.3), width: 0.5),
       ),
@@ -296,7 +295,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          spaceH(height: 10),
           TextCustom(
             title: isCount
                 ? '${value.toInt()}'
@@ -339,7 +338,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
               if (!isMobile) _buildAddButton(isDark, context: context),
             ],
           ),
-          const SizedBox(height: 12),
+          spaceH(height: 12),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Obx(() => Row(
@@ -494,7 +493,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Icon(icon, size: 18,
-          color: isSelected ? Colors.white : (isDark ? AppThemeData.grey5 : AppThemeData.grey6),
+          color: isSelected ? AppThemeData.primaryWhite : (isDark ? AppThemeData.grey5 : AppThemeData.grey6),
         ),
       ),
     );
@@ -528,7 +527,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
     return FloatingActionButton(
       onPressed: () => _showAddEditDialog(context, isDark),
       backgroundColor: AppThemeData.primary50, elevation: 4,
-      child: const Icon(SolarIconsOutline.addCircle, color: Colors.white),
+      child: Icon(SolarIconsOutline.addCircle, color: AppThemeData.primaryWhite),
     );
   }
 
@@ -552,8 +551,8 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
           borderRadius: BorderRadius.circular(28),
           gradient: LinearGradient(
             colors: [
-              isDark ? AppThemeData.surfaceElevated : Colors.white,
-              isDark ? AppThemeData.surfaceDeep : Colors.white,
+              isDark ? AppThemeData.surfaceElevated : AppThemeData.grey1,
+              isDark ? AppThemeData.surfaceDeep : AppThemeData.grey1,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -581,7 +580,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                    _buildPopupMenu(due, isDark, context: context),
                 ],
               ),
-              const SizedBox(height: 12),
+              spaceH(height: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,7 +591,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                       color: isDark ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
                       maxLine: 1,
                     ),
-                    const SizedBox(height: 8),
+                    spaceH(height: 8),
                     Row(
                       children: [
                         TextCustom(
@@ -609,7 +608,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                       ],
                     ),
                     if (due.note != null && due.note!.isNotEmpty) ...[
-                      const SizedBox(height: 12),
+                      spaceH(height: 12),
                       TextCustom(
                         title: due.note!, fontSize: 13,
                         fontFamily: FontFamily.regular, color: AppThemeData.grey5,
@@ -620,7 +619,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                 ),
               ),
               // ── NEW: Edit icon + payment method label in bottom-right ──
-              const SizedBox(height: 8),
+              spaceH(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -669,7 +668,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        color: isDark ? AppThemeData.surfaceElevated : Colors.white,
+        color: isDark ? AppThemeData.surfaceElevated : AppThemeData.grey1,
         border: Border.all(color: isDark ? AppThemeData.grey8 : AppThemeData.grey3),
       ),
       child: ListTile(
@@ -691,7 +690,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 6),
+            spaceH(height: 6),
             Row(
               children: [
                 Icon(SolarIconsOutline.calendar, size: 12, color: AppThemeData.grey5),
@@ -843,7 +842,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
           child: Row(children: [
             Icon(SolarIconsOutline.trashBin2, size: 16, color: AppThemeData.danger300),
             spaceW(width: 10),
-            const Text('Delete', style: TextStyle(color: Colors.red)),
+            Text('Delete', style: TextStyle(color: AppThemeData.danger300)),
           ]),
         ),
       ],
@@ -858,7 +857,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
           Icon(SolarIconsOutline.notes, size: 64,
             color: isDark ? AppThemeData.grey6 : AppThemeData.grey4,
           ),
-          const SizedBox(height: 16),
+          spaceH(height: 16),
           TextCustom(
             title: 'No dues found', fontSize: 16, fontFamily: FontFamily.medium,
             color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
@@ -915,10 +914,10 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                   colors: [
                     isDark
                         ? AppThemeData.surfaceObsidian.withOpacity(0.85)
-                        : Colors.white.withOpacity(0.9),
+                        : AppThemeData.grey1.withOpacity(0.9),
                     isDark
                         ? AppThemeData.surfaceDeep.withOpacity(0.9)
-                        : Colors.white.withOpacity(0.8),
+                        : AppThemeData.grey1.withOpacity(0.8),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -943,7 +942,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                             due == null ? SolarIconsOutline.addCircle : SolarIconsOutline.pen,
                             color: AppThemeData.primary50, size: 24,
                           ),
-                          const SizedBox(width: 10),
+                          spaceW(width: 10),
                           TextCustom(
                             title: due == null ? 'Add New Due' : 'Edit Due Entry',
                             fontSize: 20, fontFamily: FontFamily.bold,
@@ -966,7 +965,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                         fontFamily: FontFamily.semiBold,
                         color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
                       ),
-                      const SizedBox(height: 10),
+                      spaceH(height: 10),
                       Obx(() => Row(
                         children: [
                           Expanded(
@@ -997,7 +996,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          spaceW(width: 12),
                           Expanded(
                             child: GestureDetector(
                               onTap: () => selectedType.value = DueType.take,
@@ -1028,7 +1027,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                           ),
                         ],
                       )),
-                      const SizedBox(height: 20),
+                      spaceH(height: 20),
 
                       // Name Field
                       TextFieldWidget(
@@ -1039,7 +1038,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                         (value == null || value.trim().isEmpty)
                             ? 'Please enter a name' : null,
                       ),
-                      const SizedBox(height: 16),
+                      spaceH(height: 16),
 
                       // Amount Field
                       TextFieldWidget(
@@ -1054,7 +1053,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 16),
+                      spaceH(height: 16),
 
                       // Dates
                       Row(
@@ -1066,7 +1065,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                                 fontFamily: FontFamily.medium,
                                 color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
                               ),
-                              const SizedBox(height: 6),
+                              spaceH(height: 6),
                               Obx(() => InkWell(
                                 onTap: () => controller.pickGiveDate(context),
                                 child: Container(
@@ -1077,7 +1076,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                                   ),
                                   child: Row(children: [
                                     Icon(SolarIconsOutline.calendar, size: 16, color: AppThemeData.primary50),
-                                    const SizedBox(width: 8),
+                                    spaceW(width: 8),
                                     Expanded(child: TextCustom(
                                       title: controller.selectedGiveDate.value != null
                                           ? DateFormat('dd MMM yyyy').format(controller.selectedGiveDate.value!)
@@ -1089,7 +1088,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                               )),
                             ],
                           )),
-                          const SizedBox(width: 12),
+                          spaceW(width: 12),
                           Expanded(child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -1097,7 +1096,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                                 fontFamily: FontFamily.medium,
                                 color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
                               ),
-                              const SizedBox(height: 6),
+                              spaceH(height: 6),
                               Obx(() => InkWell(
                                 onTap: () => controller.pickOweDate(context),
                                 child: Container(
@@ -1108,7 +1107,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                                   ),
                                   child: Row(children: [
                                     Icon(SolarIconsOutline.calendar, size: 16, color: AppThemeData.primary50),
-                                    const SizedBox(width: 8),
+                                    spaceW(width: 8),
                                     Expanded(child: TextCustom(
                                       title: controller.selectedOweDate.value != null
                                           ? DateFormat('dd MMM yyyy').format(controller.selectedOweDate.value!)
@@ -1122,11 +1121,11 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                           )),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      spaceH(height: 16),
 
                       // ── NEW: Payment Method Dropdown with icon + name ──
                       _buildPaymentMethodDropdown(isDark),
-                      const SizedBox(height: 16),
+                      spaceH(height: 16),
 
                       // Notes
                       TextFieldWidget(
@@ -1134,7 +1133,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
                         controller: noteController, enabled: true, onPress: () {},
                         prefix: const Icon(SolarIconsOutline.notes, size: 18),
                       ),
-                      const SizedBox(height: 28),
+                      spaceH(height: 28),
 
                       // Save Button
                       RoundShapeButton(
@@ -1180,7 +1179,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
           fontFamily: FontFamily.semiBold,
           color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
         ),
-        const SizedBox(height: 8),
+        spaceH(height: 8),
         Obx(() {
           final selected = controller.selectedPaymentMethodObj.value;
           final methods = controller.paymentMethods;
@@ -1201,7 +1200,7 @@ class DuesTrackerView extends GetView<DuesTrackerController> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              color: isDark ? AppThemeData.surfaceElevated : Colors.white,
+        color: isDark ? AppThemeData.surfaceElevated : AppThemeData.grey1,
               onSelected: (method) {
                 controller.onPaymentMethodSelected(method);
               },
@@ -1356,7 +1355,7 @@ class _AnimatedMeshBackgroundState extends State<_AnimatedMeshBackground>
                 AppThemeData.neonPurpleDim.withOpacity(0.3),
                 AppThemeData.surfaceVoid,
               ]
-                  : [AppThemeData.primary50.withOpacity(0.1), Colors.white],
+                  : [AppThemeData.primary50.withOpacity(0.1), AppThemeData.grey1],
             ),
           ),
         );

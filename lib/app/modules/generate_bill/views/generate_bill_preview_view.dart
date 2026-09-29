@@ -95,6 +95,8 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
   // ── Layout ─────────
 
   Widget _buildDesktopLayout(BuildContext context, bool isDark, BillModel bill) {
+    final w = MahekResponsive.screenWidth(context);
+    final panelW = w >= 1440 ? 280.0 : w >= 1100 ? 240.0 : 220.0;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -105,8 +107,8 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
           ),
         ),
         SizedBox(
-          width: 280,
-          child: Padding(
+          width: panelW,
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
             child: _buildExportSection(context, isDark, bill),
           ),
@@ -212,33 +214,42 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
     final formattedDate = bill.billDate != null
         ? DateFormat('dd/MM/yyyy').format(bill.billDate!)
         : 'N/A';
-    final screenWidth = MediaQuery.of(context).size.width;
-    final needsScale = screenWidth < _a4Width + 64;
 
-    return Center(
-      child: SizedBox(
-        width: _a4Width,
-        child: needsScale
-            ? FittedBox(
-                alignment: Alignment.topCenter,
-                fit: BoxFit.scaleDown,
-                child: SizedBox(
-                  width: _a4Width,
-                  child: RepaintBoundary(
+    return LayoutBuilder(
+      builder: (ctx, constraints) {
+        final available = constraints.maxWidth.isFinite && constraints.maxWidth > 0
+            ? constraints.maxWidth
+            : MediaQuery.of(context).size.width;
+        final targetW = available < _a4Width ? available : _a4Width;
+        final needsScale = available < _a4Width;
+        final compact = available < _a4Width;
+
+        return Center(
+          child: SizedBox(
+            width: targetW,
+            child: needsScale
+                ? FittedBox(
+                    alignment: Alignment.topCenter,
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: _a4Width,
+                      child: RepaintBoundary(
+                        key: _previewKey,
+                        child: _buildInvoiceContent(isDark, bill, formattedDate, compact: compact),
+                      ),
+                    ),
+                  )
+                : RepaintBoundary(
                     key: _previewKey,
-                    child: _buildInvoiceContent(isDark, bill, formattedDate),
+                    child: _buildInvoiceContent(isDark, bill, formattedDate, compact: compact),
                   ),
-                ),
-              )
-            : RepaintBoundary(
-                key: _previewKey,
-                child: _buildInvoiceContent(isDark, bill, formattedDate),
-              ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildInvoiceContent(bool isDark, BillModel bill, String formattedDate) {
+  Widget _buildInvoiceContent(bool isDark, BillModel bill, String formattedDate, {bool compact = false}) {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: _a4Height),
@@ -254,7 +265,7 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(compact ? 20 : 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -498,8 +509,9 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Container(
-          width: 240,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 240),
+          child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -518,6 +530,7 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
               TextCustom(title: 'Grand Total', fontSize: 14, fontFamily: FontFamily.semiBold, color: AppThemeData.primaryWhite.withValues(alpha: 0.9)),
               TextCustom(title: '\u20B9${(bill.totalAmount ?? 0).toStringAsFixed(2)}', fontSize: 20, fontFamily: FontFamily.bold, color: AppThemeData.primaryWhite),
             ],
+          ),
           ),
         ),
       ],
@@ -580,6 +593,10 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
 
   Future<Map<String, bool>?> _showColumnPickerDialog(bool isDark) async {
     final selections = Map<String, bool>.from(_visibleColumns);
+    final w = MahekResponsive.screenWidth(context);
+    if (w >= 900) {
+      return _showColumnPickerDialogDesktop(isDark, selections);
+    }
 
     final result = await showModalBottomSheet<Map<String, bool>>(
       context: context,
@@ -588,8 +605,11 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            return Container(
-              constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.45),
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+                child: Container(
+              constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
               margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -618,7 +638,12 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
                     ],
                   ),
                   spaceH(height: 16),
-                  ...selections.entries.map((entry) {
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ...selections.entries.map((entry) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Material(
@@ -648,7 +673,11 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
                         ),
                       ),
                     );
-                  }),
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
                   spaceH(height: 12),
                   Row(
                     children: [
@@ -694,6 +723,8 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
                   ),
                 ],
               ),
+                ),
+              ),
             );
           },
         );
@@ -701,6 +732,147 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
     );
 
     return result;
+  }
+
+  Future<Map<String, bool>?> _showColumnPickerDialogDesktop(
+      bool isDark, Map<String, bool> selections) async {
+    try {
+      return await showDialog<Map<String, bool>>(
+        context: context,
+        barrierDismissible: true,
+        builder: (ctx) {
+          final dw = math.min(480.0, MediaQuery.of(ctx).size.width * 0.9);
+          final dh = MediaQuery.of(ctx).size.height * 0.85;
+          return StatefulBuilder(
+            builder: (ctx, setModalState) {
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: const EdgeInsets.all(16),
+                child: Container(
+                  width: dw,
+                  constraints: BoxConstraints(maxHeight: dh),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppThemeData.surfaceDark : AppThemeData.primaryWhite,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: isDark ? AppThemeData.surfaceBorder : AppThemeData.grey3, width: 0.5),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.view_column_rounded, size: 18, color: AppThemeData.primary50),
+                          spaceW(width: 8),
+                          TextCustom(title: 'Select Columns', fontSize: 15, fontFamily: FontFamily.semiBold, color: isDark ? AppThemeData.primaryWhite : AppThemeData.grey10),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: () => Navigator.pop(ctx),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(color: isDark ? AppThemeData.surfaceElevated : AppThemeData.grey2, borderRadius: BorderRadius.circular(8)),
+                              child: Icon(Icons.close_rounded, size: 16, color: AppThemeData.grey5),
+                            ),
+                          ),
+                        ],
+                      ),
+                      spaceH(height: 16),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ...selections.entries.map((entry) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(10),
+                                      onTap: () => setModalState(() => selections[entry.key] = !selections[entry.key]!),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                                        child: Row(
+                                          children: [
+                                            AnimatedContainer(
+                                              duration: const Duration(milliseconds: 200),
+                                              width: 22, height: 22,
+                                              decoration: BoxDecoration(
+                                                color: entry.value ? AppThemeData.primary50 : Colors.transparent,
+                                                borderRadius: BorderRadius.circular(6),
+                                                border: Border.all(color: entry.value ? AppThemeData.primary50 : AppThemeData.grey4, width: 1.5),
+                                              ),
+                                              child: entry.value ? Icon(Icons.check_rounded, size: 14, color: AppThemeData.primaryWhite) : null,
+                                            ),
+                                            spaceW(width: 12),
+                                            TextCustom(title: _columnLabels[entry.key] ?? entry.key, fontSize: 14, fontFamily: FontFamily.medium, color: isDark ? AppThemeData.primaryWhite : AppThemeData.grey10),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                      ),
+                      spaceH(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setModalState(() {
+                                for (final key in selections.keys) { selections[key] = true; }
+                              }),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(color: AppThemeData.primary50.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10), border: Border.all(color: AppThemeData.primary50.withValues(alpha: 0.3))),
+                                child: Center(child: TextCustom(title: 'Select All', fontSize: 13, fontFamily: FontFamily.semiBold, color: AppThemeData.primary50)),
+                              ),
+                            ),
+                          ),
+                          spaceW(width: 10),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setModalState(() {
+                                for (final key in selections.keys) { selections[key] = false; }
+                              }),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(color: AppThemeData.neonRed.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10), border: Border.all(color: AppThemeData.neonRed.withValues(alpha: 0.3))),
+                                child: Center(child: TextCustom(title: 'Deselect All', fontSize: 13, fontFamily: FontFamily.semiBold, color: AppThemeData.neonRed)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      spaceH(height: 12),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(ctx, selections),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [AppThemeData.primary50, AppThemeData.neonBlue], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(child: TextCustom(title: 'Apply & Export', fontSize: 14, fontFamily: FontFamily.semiBold, color: AppThemeData.primaryWhite)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+    } catch (e) {
+      debugPrint('Column picker dialog error: $e');
+      return null;
+    }
   }
 
   // ── Export Section ────────────────────────────────────────────────
@@ -792,23 +964,40 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
   // ── Export Actions ────────────────────────────────────────────────
 
   Future<void> _onExportPdf(BillModel bill) async {
-    final cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
-    if (cols == null) return;
-    await _controller.exportBillAsPdf(bill, visibleColumns: cols);
+    try {
+      final cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
+      if (cols == null) return;
+      await _controller.exportBillAsPdf(bill, visibleColumns: cols);
+    } catch (e) {
+      debugPrint('Export PDF error: $e');
+      _showSnack('Failed to open column picker', isError: true);
+    }
   }
 
   Future<void> _onPrintPdf(BillModel bill) async {
-    final cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
-    if (cols == null) return;
-    await _controller.printBillAsPdf(bill, visibleColumns: cols);
+    try {
+      final cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
+      if (cols == null) return;
+      await _controller.printBillAsPdf(bill, visibleColumns: cols);
+    } catch (e) {
+      debugPrint('Print PDF error: $e');
+      _showSnack('Failed to open column picker', isError: true);
+    }
   }
 
   Future<void> _onSavePng(BillModel bill) async {
-    final cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
+    Map<String, bool>? cols;
+    try {
+      cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
+    } catch (e) {
+      debugPrint('PNG picker error: $e');
+      _showSnack('Failed to open column picker', isError: true);
+      return;
+    }
     if (cols == null) return;
 
     final prevCols = Map<String, bool>.from(_visibleColumns);
-    setState(() => _visibleColumns.addAll(cols));
+    setState(() => _visibleColumns.addAll(cols!));
     await WidgetsBinding.instance.endOfFrame;
     await Future.delayed(const Duration(milliseconds: 50));
 
@@ -851,11 +1040,18 @@ class _GenerateBillPreviewViewState extends State<GenerateBillPreviewView> {
   }
 
   Future<void> _onSaveJpeg(BillModel bill) async {
-    final cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
+    Map<String, bool>? cols;
+    try {
+      cols = await _showColumnPickerDialog(Provider.of<DarkThemeProvider>(context, listen: false).isDarkTheme());
+    } catch (e) {
+      debugPrint('JPEG picker error: $e');
+      _showSnack('Failed to open column picker', isError: true);
+      return;
+    }
     if (cols == null) return;
 
     final prevCols = Map<String, bool>.from(_visibleColumns);
-    setState(() => _visibleColumns.addAll(cols));
+    setState(() => _visibleColumns.addAll(cols!));
     await WidgetsBinding.instance.endOfFrame;
     await Future.delayed(const Duration(milliseconds: 50));
 

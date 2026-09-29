@@ -60,6 +60,7 @@ import '../modules/error_screen/bindings/error_screen_binding.dart';
 import '../modules/error_screen/views/error_screen_view.dart';
 import '../modules/weather/bindings/weather_binding.dart';
 import '../modules/weather/views/weather_view.dart';
+import '../modules/youth_management/bindings/youth_management_binding.dart';
 import '../utils/auth_middleware.dart';
 
 part 'app_routes.dart';
@@ -172,8 +173,10 @@ class AppPages {
         screenBinding: GenerateBillBinding()),
     _dashboardPage(_Paths.IMAGE_TO_TEXT,
         screenBinding: ImageToTextBinding()),
-    _dashboardPage(_Paths.MOVIES,
-        screenBinding: MoviesBinding()),
+  _dashboardPage(_Paths.MOVIES,
+screenBinding: MoviesBinding()),
+  _dashboardPage(_Paths.YOUTH_MANAGEMENT,
+      screenBinding: YouthManagementBinding()),
 
     GetPage(
       name: _Paths.CATEGORIES,

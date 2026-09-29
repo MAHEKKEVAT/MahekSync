@@ -35,6 +35,8 @@ import 'package:maheksync/app/modules/movies/controllers/movies_controller.dart'
 import 'package:maheksync/app/modules/movies/views/movies_view.dart';
 import 'package:maheksync/app/modules/weather/controllers/weather_controller.dart';
 import 'package:maheksync/app/modules/weather/views/weather_view.dart';
+import 'package:maheksync/app/modules/youth_management/controllers/youth_management_controller.dart';
+import 'package:maheksync/app/modules/youth_management/views/youth_management_view.dart';
 
 import '../../../utils/app_colors.dart';
 import '../../../utils/font_family.dart';
@@ -111,6 +113,11 @@ class DashboardController extends GetxController {
           title: 'Movies'.tr,
           route: Routes.MOVIES,
           svgIcon: 'assets/icons/ic_movies.svg',
+        ),
+        NavigationItem(
+          title: 'Youth Management'.tr,
+          route: Routes.YOUTH_MANAGEMENT,
+          svgIcon: 'assets/icons/ic_youth.svg',
         ),
       ],
     ),
@@ -401,6 +408,12 @@ class DashboardController extends GetxController {
           Get.put(MoviesController());
         }
         return const MoviesView();
+
+      case Routes.YOUTH_MANAGEMENT:
+        if (!Get.isRegistered<YouthManagementController>()) {
+          Get.put(YouthManagementController());
+        }
+        return const YouthManagementView();
 
       case Routes.SETTINGS:
         if (!Get.isRegistered<SettingsController>()) {

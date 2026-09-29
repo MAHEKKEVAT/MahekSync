@@ -26,4 +26,7 @@ class FontFamily {
   // Aliases
   static const String extraBold = "SFProDisplayBold";
   static const String extraBoldItalic = "SFProDisplayHeavyItalic";
+
+  // Noto Sans Gujarati (assets/fonts/noto/NotoSansGujarati-*.ttf)
+  static const String notoSansGujarati = "NotoSansGujarati";
 }
