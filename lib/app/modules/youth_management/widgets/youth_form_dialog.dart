@@ -10,6 +10,7 @@ import 'package:maheksync/app/widgets/text_field_widget.dart';
 import 'package:maheksync/app/widgets/text_widget.dart';
 import 'package:maheksync/app/constant/round_shape_button.dart';
 import 'package:maheksync/app/modules/youth_management/controllers/youth_management_controller.dart';
+import 'package:maheksync/app/modules/youth_management/widgets/youth_address_dialog.dart';
 
 class YouthFormDialog extends StatefulWidget {
   final YouthManagementController controller;
@@ -28,10 +29,13 @@ class YouthFormDialog extends StatefulWidget {
 }
 
 class _YouthFormDialogState extends State<YouthFormDialog> {
+  static const String _manageAddressesValue = '__manage_addresses__';
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _mobileController;
   DateTime? _birthDate;
+  String _address = '';
   String _status = YouthStatus.regular;
   String? _dateError;
   bool _saving = false;
@@ -44,6 +48,7 @@ class _YouthFormDialogState extends State<YouthFormDialog> {
     _nameController = TextEditingController(text: widget.youth?.name ?? '');
     _mobileController =
         TextEditingController(text: widget.youth?.mobileNumber ?? '');
+    _address = widget.youth?.address?.trim() ?? '';
     _birthDate = widget.youth?.birthDate;
     _status = YouthStatus.label(widget.youth?.status);
   }
@@ -178,6 +183,7 @@ class _YouthFormDialogState extends State<YouthFormDialog> {
         widget.youth!,
         name: _nameController.text,
         mobileNumber: _mobileController.text.trim(),
+        address: _address,
         birthDate: _birthDate!,
         status: _status,
       );
@@ -185,6 +191,7 @@ class _YouthFormDialogState extends State<YouthFormDialog> {
       ok = await widget.controller.addYouth(
         name: _nameController.text,
         mobileNumber: _mobileController.text.trim(),
+        address: _address,
         birthDate: _birthDate!,
         status: _status,
       );
@@ -246,7 +253,7 @@ class _YouthFormDialogState extends State<YouthFormDialog> {
                   spaceW(width: 12),
                   Expanded(
                     child: TextCustom(
-                      title: _isEdit ? 'Edit Youth' : 'Add Youth',
+                      title: _isEdit ? 'Edit Yuvan' : 'Add Yuvan',
                       fontSize: 17,
                       fontFamily: FontFamily.bold,
                       color: isDark ? AppThemeData.primaryWhite : AppThemeData.grey10,
@@ -276,12 +283,12 @@ class _YouthFormDialogState extends State<YouthFormDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextFieldWidget(
-                      title: 'YOUTH NAME',
-                      hintText: 'Enter youth name',
+                      title: 'YUVAN NAME',
+                      hintText: 'Enter yuvan name',
                       controller: _nameController,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Youth name is required';
+                          return 'Yuvan name is required';
                         }
                         return null;
                       },
@@ -374,6 +381,15 @@ class _YouthFormDialogState extends State<YouthFormDialog> {
                     ],
                     spaceH(height: 16),
                     TextCustom(
+                      title: 'ADDRESS',
+                      fontSize: 11,
+                      fontFamily: FontFamily.medium,
+                      color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
+                    ),
+                    spaceH(height: 8),
+                    _buildAddressDropdown(isDark),
+                    spaceH(height: 16),
+                    TextCustom(
                       title: 'STATUS',
                       fontSize: 11,
                       fontFamily: FontFamily.medium,
@@ -420,6 +436,127 @@ class _YouthFormDialogState extends State<YouthFormDialog> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _openManageAddresses() {
+    showDialog(
+      context: context,
+      barrierColor: widget.isDark
+          ? Colors.black.withValues(alpha: 0.6)
+          : Colors.black26,
+      builder: (_) => YouthAddressDialog(
+        controller: widget.controller,
+        isDark: widget.isDark,
+      ),
+    );
+  }
+
+  Widget _buildAddressDropdown(bool isDark) {
+    // Managed addresses + any in-use values; keep the current value
+    // selectable even when it is missing from the loaded options.
+    final visibleOptions = [...widget.controller.allAddressOptions];
+    if (_address.isNotEmpty && !visibleOptions.contains(_address)) {
+      visibleOptions.insert(0, _address);
+    }
+
+    Widget optionRow(IconData icon, String label, Color color) {
+      return Row(
+        children: [
+          Icon(icon, size: 16, color: color),
+          spaceW(width: 8),
+          Expanded(
+            child: TextCustom(
+              title: label,
+              fontSize: 14,
+              fontFamily: FontFamily.medium,
+              color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+              maxLine: 1,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: isDark ? AppThemeData.grey9 : AppThemeData.grey1,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+          width: 0.8,
+        ),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: _address,
+          isExpanded: true,
+          dropdownColor:
+              isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: AppThemeData.primary50,
+            size: 20,
+          ),
+          style: TextStyle(
+            fontFamily: FontFamily.medium,
+            fontSize: 14,
+            color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+          ),
+          items: [
+            DropdownMenuItem<String>(
+              value: '',
+              child: TextCustom(
+                title: 'Select Address',
+                fontSize: 14,
+                fontFamily: FontFamily.medium,
+                color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
+              ),
+            ),
+            for (final address in visibleOptions)
+              DropdownMenuItem<String>(
+                value: address,
+                child: optionRow(
+                  Icons.location_on_outlined,
+                  address,
+                  AppThemeData.neonOrange,
+                ),
+              ),
+            DropdownMenuItem<String>(
+              value: _manageAddressesValue,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.add_circle_outline_rounded,
+                    size: 16,
+                    color: AppThemeData.primary50,
+                  ),
+                  spaceW(width: 8),
+                  Expanded(
+                    child: TextCustom(
+                      title: 'Manage Addresses',
+                      fontSize: 14,
+                      fontFamily: FontFamily.bold,
+                      color: AppThemeData.primary50,
+                      maxLine: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          onChanged: (value) {
+            if (value == null) return;
+            if (value == _manageAddressesValue) {
+              // Keep the current selection - just open the manager.
+              _openManageAddresses();
+              return;
+            }
+            setState(() => _address = value);
+          },
         ),
       ),
     );

@@ -37,6 +37,8 @@ import 'package:maheksync/app/modules/weather/controllers/weather_controller.dar
 import 'package:maheksync/app/modules/weather/views/weather_view.dart';
 import 'package:maheksync/app/modules/youth_management/controllers/youth_management_controller.dart';
 import 'package:maheksync/app/modules/youth_management/views/youth_management_view.dart';
+import 'package:maheksync/app/modules/copies_bar/controllers/copies_bar_controller.dart';
+import 'package:maheksync/app/modules/copies_bar/views/copies_bar_view.dart';
 
 import '../../../utils/app_colors.dart';
 import '../../../utils/font_family.dart';
@@ -115,9 +117,14 @@ class DashboardController extends GetxController {
           svgIcon: 'assets/icons/ic_movies.svg',
         ),
         NavigationItem(
-          title: 'Youth Management'.tr,
+          title: 'Yuvan Management'.tr,
           route: Routes.YOUTH_MANAGEMENT,
           svgIcon: 'assets/icons/ic_youth.svg',
+        ),
+        NavigationItem(
+          title: 'Link Library'.tr,
+          route: Routes.COPIES_BAR,
+          svgIcon: 'assets/icons/ic_copy.svg',
         ),
       ],
     ),
@@ -414,6 +421,12 @@ class DashboardController extends GetxController {
           Get.put(YouthManagementController());
         }
         return const YouthManagementView();
+
+      case Routes.COPIES_BAR:
+        if (!Get.isRegistered<CopiesBarController>()) {
+          Get.put(CopiesBarController());
+        }
+        return const CopiesBarView();
 
       case Routes.SETTINGS:
         if (!Get.isRegistered<SettingsController>()) {

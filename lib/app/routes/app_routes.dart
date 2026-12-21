@@ -47,6 +47,7 @@ abstract class Routes {
   static const ERROR_SCREEN = _Paths.ERROR_SCREEN;
   static const WEATHER = _Paths.WEATHER;
   static const YOUTH_MANAGEMENT = _Paths.YOUTH_MANAGEMENT;
+  static const COPIES_BAR = _Paths.COPIES_BAR;
 }
 
 abstract class _Paths {
@@ -96,4 +97,5 @@ abstract class _Paths {
   static const ERROR_SCREEN = '/error-screen';
   static const WEATHER = '/weather';
   static const YOUTH_MANAGEMENT = '/dashboard/youth-management';
+  static const COPIES_BAR = '/dashboard/copies-bar';
 }

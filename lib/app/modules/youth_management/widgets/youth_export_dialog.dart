@@ -47,6 +47,66 @@ class _YouthExportDialogState extends State<YouthExportDialog> {
     );
   }
 
+  /// Live summary of what the PDF will contain — mirrors the on-screen
+  /// table (filters, grouping, pin order, sorting).
+  Widget _buildStateSummary(bool isDark) {
+    final controller = widget.controller;
+    var count = controller.filteredYouths.length;
+    if (_onlyAge16To30) {
+      count = controller.filteredYouths
+          .where((y) => y.isInAge16To30)
+          .length;
+    }
+    final chips = <String>[
+      '$count yuvan',
+      controller.statusFilterLabel,
+      _onlyAge16To30 ? 'Age 16 - 30: On' : 'Age 16 - 30: Off',
+      controller.groupByAddress.value
+          ? 'Grouped by Address'
+          : 'Ungrouped',
+      '${controller.sortField.value} '
+          '${controller.sortAscending.value ? '↑' : '↓'}',
+      'Pinned first',
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: AppThemeData.primary50.withValues(alpha: isDark ? 0.08 : 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppThemeData.primary50.withValues(alpha: 0.20),
+          width: 0.8,
+        ),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          for (final chip in chips)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppThemeData.primary50.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppThemeData.primary50.withValues(alpha: 0.28),
+                  width: 0.7,
+                ),
+              ),
+              child: TextCustom(
+                title: chip,
+                fontSize: 11.5,
+                fontFamily: FontFamily.medium,
+                color: AppThemeData.primary50,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
@@ -57,6 +117,9 @@ class _YouthExportDialogState extends State<YouthExportDialog> {
       insetPadding: const EdgeInsets.all(20),
       child: Container(
         width: width >= 520 ? 440 : width * 0.92,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.9,
+        ),
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
@@ -73,11 +136,12 @@ class _YouthExportDialogState extends State<YouthExportDialog> {
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
               children: [
                 Container(
                   width: 38,
@@ -120,12 +184,23 @@ class _YouthExportDialogState extends State<YouthExportDialog> {
             ),
             spaceH(height: 6),
             TextCustom(
+              title:
+                  'Are you sure you want to export the currently displayed '
+                  'Yuvan data as an A4 PDF?',
+              fontSize: 13,
+              fontFamily: FontFamily.medium,
+              color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
+            ),
+            spaceH(height: 12),
+            _buildStateSummary(isDark),
+            spaceH(height: 14),
+            TextCustom(
               title: 'Choose columns to include in the report',
               fontSize: 13,
               fontFamily: FontFamily.regular,
               color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
             ),
-            spaceH(height: 16),
+            spaceH(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: BoxDecoration(
@@ -219,6 +294,7 @@ class _YouthExportDialogState extends State<YouthExportDialog> {
               ],
             ),
           ],
+          ),
         ),
       ),
     );

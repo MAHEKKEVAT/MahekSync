@@ -41,30 +41,36 @@ class ActivityFeedSection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppThemeData.neonPurple, AppThemeData.neonBlue],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [AppThemeData.neonPurple, AppThemeData.neonBlue],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      borderRadius: BorderRadius.circular(12),
+                      child: Icon(Icons.history_rounded,
+                          size: 18, color: AppThemeData.primaryWhite),
                     ),
-                    child: Icon(Icons.history_rounded,
-                        size: 18, color: AppThemeData.primaryWhite),
-                  ),
-                  spaceW(width: 14),
-                  TextCustom(
-                    title: 'Recent Activity',
-                    fontSize: 17,
-                    fontFamily: FontFamily.bold,
-                    color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
-                  ),
-                ],
+                    spaceW(width: 14),
+                    Flexible(
+                      child: TextCustom(
+                        title: 'Recent Activity',
+                        fontSize: 17,
+                        fontFamily: FontFamily.bold,
+                        color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+                        maxLine: 1,
+                        textOverflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (onViewAll != null)
                 GestureDetector(

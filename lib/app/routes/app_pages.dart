@@ -61,6 +61,7 @@ import '../modules/error_screen/views/error_screen_view.dart';
 import '../modules/weather/bindings/weather_binding.dart';
 import '../modules/weather/views/weather_view.dart';
 import '../modules/youth_management/bindings/youth_management_binding.dart';
+import '../modules/copies_bar/bindings/copies_bar_binding.dart';
 import '../utils/auth_middleware.dart';
 
 part 'app_routes.dart';
@@ -177,6 +178,8 @@ class AppPages {
 screenBinding: MoviesBinding()),
   _dashboardPage(_Paths.YOUTH_MANAGEMENT,
       screenBinding: YouthManagementBinding()),
+    _dashboardPage(_Paths.COPIES_BAR,
+      screenBinding: CopiesBarBinding()),
 
     GetPage(
       name: _Paths.CATEGORIES,

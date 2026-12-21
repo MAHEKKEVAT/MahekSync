@@ -129,20 +129,22 @@ class YouthModel {
   String? ownerId;
   String? name;
   String? mobileNumber;
+  String? address;
   DateTime? birthDate;
   String? status;
-  Timestamp? createdAt;
-  Timestamp? updatedAt;
+  bool isPinned;
+  Timestamp? pinnedAt;
 
   YouthModel({
     this.id,
     this.ownerId,
     this.name,
     this.mobileNumber,
+    this.address,
     this.birthDate,
     this.status = YouthStatus.regular,
-    this.createdAt,
-    this.updatedAt,
+    this.isPinned = false,
+    this.pinnedAt,
   });
 
   factory YouthModel.fromJson(Map<String, dynamic> json) {
@@ -151,10 +153,11 @@ class YouthModel {
       ownerId: json['ownerId'] as String?,
       name: json['name'] as String?,
       mobileNumber: json['mobileNumber'] as String?,
+      address: json['address'] as String?,
       birthDate: _parseDateTime(json['birthDate']),
       status: json['status'] as String? ?? YouthStatus.regular,
-      createdAt: json['createdAt'] as Timestamp?,
-      updatedAt: json['updatedAt'] as Timestamp?,
+      isPinned: (json['isPinned'] as bool?) ?? false,
+      pinnedAt: json['pinnedAt'] as Timestamp?,
     );
   }
 
@@ -172,11 +175,12 @@ class YouthModel {
       'ownerId': ownerId,
       'name': name,
       'mobileNumber': mobileNumber,
+      'address': address,
       'birthDate':
           birthDate != null ? Timestamp.fromDate(birthDate!) : null,
       'status': status,
-      'createdAt': createdAt ?? Timestamp.now(),
-      'updatedAt': Timestamp.now(),
+      'isPinned': isPinned,
+      'pinnedAt': pinnedAt,
     };
   }
 
@@ -185,18 +189,22 @@ class YouthModel {
     String? ownerId,
     String? name,
     String? mobileNumber,
+    String? address,
     DateTime? birthDate,
     String? status,
+    bool? isPinned,
+    Timestamp? pinnedAt,
   }) {
     return YouthModel(
       id: id ?? this.id,
       ownerId: ownerId ?? this.ownerId,
       name: name ?? this.name,
       mobileNumber: mobileNumber ?? this.mobileNumber,
+      address: address ?? this.address,
       birthDate: birthDate ?? this.birthDate,
       status: status ?? this.status,
-      createdAt: createdAt,
-      updatedAt: updatedAt,
+      isPinned: isPinned ?? this.isPinned,
+      pinnedAt: pinnedAt ?? this.pinnedAt,
     );
   }
 
@@ -227,7 +235,22 @@ class YouthModel {
 
   bool get isInAge16To30 => age >= 16 && age <= 30;
 
-  String get formattedAge => '$age Years';
+  /// Completed months since the last birthday (0–11), calendar-accurate.
+  int get ageMonths {
+    if (birthDate == null) return 0;
+    final now = DateTime.now();
+    final years = calculateAge(birthDate!);
+    // Day-of-month overflow (e.g. 29 Feb) is normalised by DateTime.
+    final lastBirthday =
+        DateTime(birthDate!.year + years, birthDate!.month, birthDate!.day);
+    int months =
+        (now.year - lastBirthday.year) * 12 + (now.month - lastBirthday.month);
+    if (now.day < lastBirthday.day) months--;
+    return months < 0 ? 0 : months;
+  }
+
+  /// e.g. '22 Years 11 Months' — matches the reference examples.
+  String get formattedAge => '$age Years $ageMonths Months';
 
   String get formattedBirthDate {
     if (birthDate == null) return 'N/A';
@@ -239,5 +262,43 @@ class YouthModel {
     return number.isEmpty ? '—' : number;
   }
 
+  /// Trimmed address, or 'Not Available' when empty/missing — used by the
+  /// view popup and as the group-by-address bucket label.
+  String get addressLabel {
+    final value = address?.trim() ?? '';
+    return value.isEmpty ? 'Not Available' : value;
+  }
+
   String get statusLabel => YouthStatus.label(status);
+}
+
+/// Managed address entry stored in Firestore (`youth_addresses` collection).
+/// Youth documents keep the denormalized `address` string; this list only
+/// drives the Add/Edit dropdown and the delete-guard in Manage Addresses.
+class AddressModel {
+  String? id;
+  String? ownerId;
+  String name;
+
+  AddressModel({
+    this.id,
+    this.ownerId,
+    required this.name,
+  });
+
+  factory AddressModel.fromJson(Map<String, dynamic> json) {
+    return AddressModel(
+      id: json['id'] as String?,
+      ownerId: json['ownerId'] as String?,
+      name: json['name'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'ownerId': ownerId,
+      'name': name,
+    };
+  }
 }

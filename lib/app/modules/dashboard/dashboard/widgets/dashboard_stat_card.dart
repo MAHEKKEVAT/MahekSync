@@ -64,6 +64,8 @@ class _DashboardStatCardState extends State<DashboardStatCard>
       widget.previewImageUrls != null &&
       widget.previewImageUrls!.any((url) => url != null && url.isNotEmpty);
 
+  bool get _isCompact => MediaQuery.sizeOf(context).width < 1100;
+
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
@@ -86,7 +88,7 @@ class _DashboardStatCardState extends State<DashboardStatCard>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
-          height: 170,
+          height: _isCompact ? 156 : 170,
           decoration: BoxDecoration(
             color: _isHovered
                 ? (widget.isDark
@@ -95,7 +97,7 @@ class _DashboardStatCardState extends State<DashboardStatCard>
                 : (widget.isDark
                     ? AppThemeData.surfaceDeep
                     : AppThemeData.grey1),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             border: _isHovered
                 ? Border.all(
                     color: widget.accentColor.withValues(alpha: 0.15),
@@ -148,8 +150,8 @@ class _DashboardStatCardState extends State<DashboardStatCard>
           children: [
             // ── Left: Image Panel ──────────────────
             SizedBox(
-              width: 110,
-              height: 170,
+              width: _isCompact ? 86 : 110,
+              height: _isCompact ? 156 : 170,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -245,7 +247,7 @@ class _DashboardStatCardState extends State<DashboardStatCard>
             // ── Right: Content ────────────────────
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(_isCompact ? 11 : 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

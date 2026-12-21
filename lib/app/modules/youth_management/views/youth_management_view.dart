@@ -3,18 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:maheksync/app/models/youth_model.dart';
 import 'package:maheksync/app/utils/app_colors.dart';
-import 'package:maheksync/app/utils/dark_theme_provider.dart';
 import 'package:maheksync/app/utils/font_family.dart';
 import 'package:maheksync/app/utils/mahek_responsive.dart';
 import 'package:maheksync/app/widgets/global_widgets.dart';
 import 'package:maheksync/app/widgets/text_widget.dart';
 import 'package:maheksync/app/constant/round_shape_button.dart';
-import 'package:provider/provider.dart';
 import 'package:maheksync/app/modules/youth_management/controllers/youth_management_controller.dart';
+import 'package:maheksync/app/modules/youth_management/widgets/youth_birthday_banner.dart';
+import 'package:maheksync/app/modules/youth_management/widgets/youth_birthday_dialog.dart';
 import 'package:maheksync/app/modules/youth_management/widgets/youth_details_dialog.dart';
 import 'package:maheksync/app/modules/youth_management/widgets/youth_export_dialog.dart';
 import 'package:maheksync/app/modules/youth_management/widgets/youth_form_dialog.dart';
 import 'package:maheksync/app/modules/youth_management/widgets/youth_status_dialog.dart';
+import 'package:maheksync/app/modules/youth_management/widgets/youth_status_filter_dropdown.dart';
 import 'package:maheksync/app/modules/youth_management/widgets/youth_summary_cards.dart';
 import 'package:maheksync/app/modules/youth_management/widgets/youth_table.dart';
 
@@ -23,18 +24,25 @@ class YouthManagementView extends GetView<YouthManagementController> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Provider.of<DarkThemeProvider>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isMobile = MahekResponsive.compatIsMobile(context);
+    final pad = MahekResponsive.responsivePadding(context);
 
     return Scaffold(
       backgroundColor: isDark ? AppThemeData.primaryBlack : AppThemeData.grey1,
-      body: SingleChildScrollView(
-        padding: MahekResponsive.responsivePadding(context),
+      floatingActionButton: _buildBirthdayFab(isDark),
+      // Pinned to the exact bottom of the page (Dock style). The list area
+      // above scrolls on its own, so the footer never follows content.
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.fromLTRB(pad.left, 10, pad.right, pad.bottom),
+        child: _buildTotalFooter(isDark),
+      ),
+      body: _ScrollArea(
+        padding: pad,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(context, theme, isDark, isMobile),
+            _buildHeader(context, isDark, isMobile),
             spaceH(height: 18),
             _buildSummary(isDark),
             spaceH(height: 16),
@@ -46,7 +54,6 @@ class YouthManagementView extends GetView<YouthManagementController> {
               onView: (youth) => _openDetails(context, isDark, youth),
               onEdit: (youth) => _openForm(context, isDark, youth: youth),
             ),
-            spaceH(height: 10),
           ],
         ),
       ),
@@ -102,11 +109,35 @@ class YouthManagementView extends GetView<YouthManagementController> {
     );
   }
 
+  void _openBirthdayDialog(BuildContext context, bool isDark) {
+    showDialog(
+      context: context,
+      barrierColor:
+          isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black26,
+      builder: (_) => YouthBirthdayDialog(
+        controller: controller,
+        isDark: isDark,
+      ),
+    );
+  }
+
+  Widget _buildBirthdayFab(bool isDark) {
+    return FloatingActionButton(
+      onPressed: () {
+        final context = Get.context;
+        if (context != null) _openBirthdayDialog(context, isDark);
+      },
+      tooltip: 'Upcoming Birthdays',
+      backgroundColor: AppThemeData.primary2,
+      foregroundColor: AppThemeData.primaryWhite,
+      child: const Icon(Icons.cake_rounded, size: 24),
+    );
+  }
+
   // ── Header ────────────────────────────────────────────────────────
 
   Widget _buildHeader(
     BuildContext context,
-    DarkThemeProvider theme,
     bool isDark,
     bool isMobile,
   ) {
@@ -121,8 +152,14 @@ class YouthManagementView extends GetView<YouthManagementController> {
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildThemeToggle(theme, isDark),
-        spaceW(width: 14),
+        if (!isMobile) ...[
+          YouthBirthdayBanner(
+            controller: controller,
+            isDark: isDark,
+            onView: () => _openBirthdayDialog(context, isDark),
+          ),
+          spaceW(width: 14),
+        ],
         RoundShapeButton(
           title: 'Status',
           buttonColor: isDark
@@ -157,7 +194,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
         ),
         spaceW(width: 12),
         RoundShapeButton(
-          title: 'Add Youth',
+          title: 'Add Yuvan',
           buttonColor: AppThemeData.primary50,
           buttonTextColor: AppThemeData.primaryWhite,
           borderColor: Colors.transparent,
@@ -175,7 +212,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
               ),
               spaceW(width: 6),
               TextCustom(
-                title: 'Add Youth',
+                title: 'Add Yuvan',
                 fontSize: 14,
                 fontFamily: FontFamily.semiBold,
                 color: AppThemeData.primaryWhite,
@@ -249,6 +286,12 @@ class YouthManagementView extends GetView<YouthManagementController> {
                   ],
                 ),
                 spaceH(height: 14),
+                YouthBirthdayBanner(
+                  controller: controller,
+                  isDark: isDark,
+                  compact: true,
+                  onView: () => _openBirthdayDialog(context, isDark),
+                ),
                 Row(
                   children: [
                     Expanded(child: actions),
@@ -316,47 +359,6 @@ class YouthManagementView extends GetView<YouthManagementController> {
     );
   }
 
-  Widget _buildThemeToggle(DarkThemeProvider theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppThemeData.primaryBlack
-            : AppThemeData.grey1,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.wb_sunny_rounded,
-            size: 16,
-            color: isDark ? AppThemeData.grey6 : AppThemeData.pending500,
-          ),
-          spaceW(width: 8),
-          Switch(
-            value: isDark,
-            onChanged: (value) => theme.darkTheme = value ? 0 : 1,
-            activeThumbColor: AppThemeData.primaryWhite,
-            activeTrackColor: AppThemeData.primary50,
-            inactiveThumbColor: AppThemeData.grey5,
-            inactiveTrackColor: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
-          ),
-          spaceW(width: 8),
-          Icon(
-            Icons.nightlight_round,
-            size: 15,
-            color: isDark ? AppThemeData.neonPurple : AppThemeData.grey5,
-          ),
-        ],
-      ),
-    );
-  }
-
   // ── Summary ───────────────────────────────────────────────────────
 
   Widget _buildSummary(bool isDark) {
@@ -365,7 +367,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
         isDark: isDark,
         stats: [
           YouthStatData(
-            title: 'Total Youth',
+            title: 'Total Yuvan',
             count: controller.totalYouth,
             icon: Icons.groups_rounded,
             accent: AppThemeData.primary50,
@@ -415,22 +417,10 @@ class YouthManagementView extends GetView<YouthManagementController> {
 
         return Obx(() {
           final search = _buildSearchBar(isDark);
-          final statusOptions = [
-            YouthManagementController.allStatus,
-            ...controller.allStatusOptions,
-          ];
-          if (!statusOptions.contains(controller.statusFilter.value)) {
-            statusOptions.insert(1, controller.statusFilter.value);
-          }
           final dropdowns = [
-            _buildDropdown<String>(
+            YouthStatusFilterDropdown(
+              controller: controller,
               isDark: isDark,
-              value: controller.statusFilter.value,
-              items: statusOptions,
-              width: 165,
-              leadingIcon: Icons.filter_alt_rounded,
-              leadingColor: AppThemeData.neonPurple,
-              onChanged: controller.setStatusFilter,
             ),
             spaceW(width: 12),
             _buildDropdown<String>(
@@ -455,7 +445,20 @@ class YouthManagementView extends GetView<YouthManagementController> {
             ),
           ];
 
-          final ageCheckbox = _buildAgeCheckbox(isDark);
+          final ageCheckbox = _buildCheckbox(
+            isDark: isDark,
+            checked: controller.onlyAge16To30.value,
+            label: 'Only Age 16 - 30',
+            onTap: () =>
+                controller.setOnlyAge16To30(!controller.onlyAge16To30.value),
+          );
+          final groupCheckbox = _buildCheckbox(
+            isDark: isDark,
+            checked: controller.groupByAddress.value,
+            label: 'Group by Address',
+            onTap: () => controller
+                .setGroupByAddress(!controller.groupByAddress.value),
+          );
 
           if (inRow) {
             return Row(
@@ -465,6 +468,8 @@ class YouthManagementView extends GetView<YouthManagementController> {
                 ...dropdowns,
                 const Spacer(),
                 ageCheckbox,
+                spaceW(width: 8),
+                groupCheckbox,
               ],
             );
           }
@@ -480,6 +485,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
               ),
               ...dropdowns,
               ageCheckbox,
+              groupCheckbox,
             ],
           );
         });
@@ -512,7 +518,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
             color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
           ),
           decoration: InputDecoration(
-            hintText: 'Search youth name...',
+            hintText: 'Search yuvan name, mobile or address...',
             hintStyle: TextStyle(
               fontFamily: FontFamily.regular,
               fontSize: 14,
@@ -629,13 +635,17 @@ class YouthManagementView extends GetView<YouthManagementController> {
     );
   }
 
-  Widget _buildAgeCheckbox(bool isDark) {
-    final checked = controller.onlyAge16To30.value;
+  Widget _buildCheckbox({
+    required bool isDark,
+    required bool checked,
+    required String label,
+    required VoidCallback onTap,
+  }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        onTap: () => controller.setOnlyAge16To30(!checked),
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           child: Row(
@@ -665,7 +675,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
               ),
               spaceW(width: 10),
               TextCustom(
-                title: 'Only Age 16 - 30',
+                title: label,
                 fontSize: 14,
                 fontFamily: FontFamily.medium,
                 color: isDark ? AppThemeData.grey2 : AppThemeData.grey9,
@@ -673,6 +683,131 @@ class YouthManagementView extends GetView<YouthManagementController> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  // ── Total footer ──────────────────────────────────────────────────
+
+  Widget _buildTotalFooter(bool isDark) {
+    return Obx(() {
+      final count = controller.filteredYouths.length;
+      final filtered = controller.hasActiveFilters;
+      final label =
+          filtered ? 'Total Filter Yuvan: $count' : 'Total Yuvan: $count';
+      final statusLabel = filtered ? 'Showing Filtered' : 'Showing All';
+
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        decoration: BoxDecoration(
+          color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isDark ? AppThemeData.surfaceBorder : AppThemeData.grey3,
+            width: 0.6,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppThemeData.primaryBlack
+                  .withValues(alpha: isDark ? 0.2 : 0.05),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: AppThemeData.primary50.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
+                Icons.summarize_rounded,
+                size: 16,
+                color: AppThemeData.primary50,
+              ),
+            ),
+            spaceW(width: 11),
+            TextCustom(
+              title: label,
+              fontSize: 14,
+              fontFamily: FontFamily.bold,
+              color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+              decoration: BoxDecoration(
+                color: isDark ? AppThemeData.grey9 : AppThemeData.grey1,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(
+                  color: isDark ? AppThemeData.grey7 : AppThemeData.grey3,
+                  width: 0.8,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: filtered
+                          ? AppThemeData.neonOrange
+                          : AppThemeData.success500,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  spaceW(width: 7),
+                  TextCustom(
+                    title: statusLabel,
+                    fontSize: 12.5,
+                    fontFamily: FontFamily.semiBold,
+                    color: isDark ? AppThemeData.grey3 : AppThemeData.grey7,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+/// Body scroll area with an always-visible scrollbar. The pinned footer
+/// lives outside (Scaffold.bottomNavigationBar) so it never scrolls.
+class _ScrollArea extends StatefulWidget {
+  const _ScrollArea({required this.padding, required this.child});
+
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  State<_ScrollArea> createState() => _ScrollAreaState();
+}
+
+class _ScrollAreaState extends State<_ScrollArea> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _controller,
+      thumbVisibility: true,
+      child: SingleChildScrollView(
+        controller: _controller,
+        padding: widget.padding,
+        child: widget.child,
       ),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:maheksync/app/constant/show_toast.dart';
 import 'package:maheksync/app/models/youth_model.dart';
 import 'package:maheksync/app/utils/app_colors.dart';
 import 'package:maheksync/app/utils/font_family.dart';
@@ -23,7 +25,7 @@ class YouthTable extends StatelessWidget {
     required this.onEdit,
   });
 
-  static const double _minTableWidth = 1020;
+  static const double _minTableWidth = 1060;
 
   @override
   Widget build(BuildContext context) {
@@ -76,16 +78,93 @@ class YouthTable extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildHeader(),
-                for (int i = 0;
-                    i < controller.filteredYouths.length;
-                    i++)
-                  _buildRow(controller.filteredYouths[i], i),
+                ..._buildRows(context),
               ],
             );
             }),
           ),
         );
       })
+    );
+  }
+
+  // ── Rows (flat or grouped by address) ─────────────────────────────
+
+  List<Widget> _buildRows(BuildContext context) {
+    final youths = controller.filteredYouths;
+
+    if (!controller.groupByAddress.value) {
+      return [
+        for (int i = 0; i < youths.length; i++) _buildRow(context, youths[i], i),
+      ];
+    }
+
+    // One shared header on top; per-address section rows; continuous No.
+    final widgets = <Widget>[];
+    int index = 0;
+    final groups = controller.groupYouthsByAddress(youths);
+    for (int g = 0; g < groups.length; g++) {
+      final group = groups[g];
+      widgets.add(_buildGroupHeader(group.key, group.value.length));
+      for (final youth in group.value) {
+        widgets.add(_buildRow(context, youth, index++));
+      }
+      // Visible breathing room between address groups (not after the last).
+      if (g < groups.length - 1) {
+        widgets.add(const SizedBox(height: 14));
+      }
+    }
+    return widgets;
+  }
+
+  Widget _buildGroupHeader(String address, int count) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: isDark
+            ? AppThemeData.primary50.withValues(alpha: 0.10)
+            : AppThemeData.primary50.withValues(alpha: 0.12),
+        border: Border(
+          bottom: BorderSide(
+            color: (isDark ? AppThemeData.grey8 : AppThemeData.grey3)
+                .withValues(alpha: 0.7),
+            width: 0.6,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.location_on_rounded,
+            size: 16,
+            color: AppThemeData.primary50,
+          ),
+          spaceW(width: 8),
+          Expanded(
+            child: TextCustom(
+              title: address,
+              fontSize: 16,
+              fontFamily: FontFamily.bold,
+              color: isDark ? AppThemeData.grey2 : AppThemeData.grey9,
+              maxLine: 1,
+            ),
+          ),
+          spaceW(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppThemeData.primary50.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: TextCustom(
+              title: '$count',
+              fontSize: 13,
+              fontFamily: FontFamily.bold,
+              color: AppThemeData.primary50,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -98,9 +177,9 @@ class YouthTable extends StatelessWidget {
       child: Row(
         children: [
           _headerCell('No', width: 64, alignment: Alignment.center),
-          _headerCell('Youth Name', field: 'Youth Name'),
-          _headerCell('Youth Age', field: 'Youth Age', width: 120),
-          _headerCell('Mobile Number', field: 'Mobile Number', width: 150),
+          _headerCell('Yuvan Name', field: 'Yuvan Name'),
+          _headerCell('Yuvan Age', field: 'Yuvan Age', width: 160),
+          _headerCell('Mobile Number', field: 'Mobile Number', width: 172),
           _headerCell('Status', field: 'Status', width: 170),
           _headerCell('BirthDate', field: 'BirthDate', width: 160),
           _headerCell(
@@ -138,29 +217,34 @@ class YouthTable extends StatelessWidget {
     bool divider = true,
   }) {
     final isActive = field != null && controller.sortField.value == field;
-    final content = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TextCustom(
-          title: label,
-          fontSize: 13,
-          fontFamily: FontFamily.semiBold,
-          color: AppThemeData.primaryWhite,
-        ),
-        if (field != null) ...[
-          spaceW(width: 5),
-          Icon(
-            isActive
-                ? (controller.sortAscending.value
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded)
-                : Icons.unfold_more_rounded,
-            size: 14,
-            color: AppThemeData.primaryWhite
-                .withValues(alpha: isActive ? 1 : 0.6),
+    // FittedBox guards against any future font/label growth: headers scale
+    // down instead of overflowing their fixed-width cell.
+    final content = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextCustom(
+            title: label,
+            fontSize: 16,
+            fontFamily: FontFamily.bold,
+            color: AppThemeData.primaryWhite,
           ),
+          if (field != null) ...[
+            spaceW(width: 5),
+            Icon(
+              isActive
+                  ? (controller.sortAscending.value
+                      ? Icons.arrow_upward_rounded
+                      : Icons.arrow_downward_rounded)
+                  : Icons.unfold_more_rounded,
+              size: 14,
+              color: AppThemeData.primaryWhite
+                  .withValues(alpha: isActive ? 1 : 0.6),
+            ),
+          ],
         ],
-      ],
+      ),
     );
 
     final inner = InkWell(
@@ -178,8 +262,14 @@ class YouthTable extends StatelessWidget {
 
   // ── Row ───────────────────────────────────────────────────────────
 
-  Widget _buildRow(YouthModel youth, int index) {
+  Widget _buildRow(BuildContext context, YouthModel youth, int index) {
     final bg = _rowBackground(youth.ageBand);
+    final pinned = youth.isPinned;
+    // Pinned rows render bold across every value cell.
+    final nameFont = pinned ? FontFamily.bold : FontFamily.medium;
+    final valueFont = pinned ? FontFamily.bold : FontFamily.medium;
+    final number = (youth.mobileNumber ?? '').trim();
+
     return Container(
       constraints: const BoxConstraints(minHeight: 56),
       decoration: BoxDecoration(
@@ -201,7 +291,7 @@ class YouthTable extends StatelessWidget {
                 child: TextCustom(
                   title: '${index + 1}',
                   fontSize: 13,
-                  fontFamily: FontFamily.medium,
+                  fontFamily: valueFont,
                   color: isDark ? AppThemeData.grey4 : AppThemeData.grey6,
                 ),
               ),
@@ -209,44 +299,80 @@ class YouthTable extends StatelessWidget {
           ),
           Expanded(
             child: _vDivider(
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: TextCustom(
-                  title: youth.name ?? '',
-                  fontSize: 14,
-                  fontFamily: FontFamily.medium,
-                  color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
-                  maxLine: 1,
+              GestureDetector(
+                // Desktop/web: left-click opens the View + Pin menu.
+                // Right-click keeps working too; the browser's own context
+                // menu is suppressed globally in web/index.html.
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (details) =>
+                    _showRowMenu(context, details, youth),
+                onSecondaryTapDown: (details) =>
+                    _showRowMenu(context, details, youth),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: TextCustom(
+                    title: youth.name ?? '',
+                    fontSize: 14,
+                    fontFamily: nameFont,
+                    color:
+                        isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+                    maxLine: 1,
+                  ),
                 ),
               ),
             ),
           ),
           SizedBox(
-            width: 120,
+            width: 160,
             child: _vDivider(
               Center(
                 child: TextCustom(
                   title: youth.formattedAge,
                   fontSize: 13,
-                  fontFamily: FontFamily.medium,
+                  fontFamily: valueFont,
                   color: isDark ? AppThemeData.grey2 : AppThemeData.grey9,
                 ),
               ),
             ),
           ),
           SizedBox(
-            width: 150,
+            width: 172,
             child: _vDivider(
               Center(
-                child: TextCustom(
-                  title: youth.formattedMobileNumber,
-                  fontSize: 13,
-                  fontFamily: FontFamily.medium,
-                  color: isDark
-                      ? (youth.mobileNumber ?? '').isEmpty
-                          ? AppThemeData.grey5
-                          : AppThemeData.grey2
-                      : AppThemeData.grey9,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextCustom(
+                      title: youth.formattedMobileNumber,
+                      fontSize: 13,
+                      fontFamily: valueFont,
+                      color: isDark
+                          ? (youth.mobileNumber ?? '').isEmpty
+                              ? AppThemeData.grey5
+                              : AppThemeData.grey2
+                          : AppThemeData.grey9,
+                    ),
+                    if (number.isNotEmpty) ...[
+                      spaceW(width: 6),
+                      Tooltip(
+                        message: 'Copy number',
+                        child: InkWell(
+                          onTap: () => _copyMobile(number),
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Icon(
+                              Icons.copy_rounded,
+                              size: 14,
+                              color: isDark
+                                  ? AppThemeData.grey5
+                                  : AppThemeData.grey6,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -270,7 +396,7 @@ class YouthTable extends StatelessWidget {
                   TextCustom(
                     title: youth.formattedBirthDate,
                     fontSize: 13,
-                    fontFamily: FontFamily.medium,
+                    fontFamily: valueFont,
                     color: isDark ? AppThemeData.grey2 : AppThemeData.grey9,
                   ),
                 ],
@@ -285,21 +411,21 @@ class YouthTable extends StatelessWidget {
                 _actionButton(
                   icon: Icons.visibility_outlined,
                   color: AppThemeData.neonPurple,
-                  tooltip: 'View Youth',
+                  tooltip: 'View Yuvan',
                   onTap: () => onView(youth),
                 ),
                 spaceW(width: 8),
                 _actionButton(
                   icon: Icons.edit_rounded,
                   color: AppThemeData.primary50,
-                  tooltip: 'Edit Youth',
+                  tooltip: 'Edit Yuvan',
                   onTap: () => onEdit(youth),
                 ),
                 spaceW(width: 8),
                 _actionButton(
                   icon: Icons.delete_rounded,
                   color: AppThemeData.danger400,
-                  tooltip: 'Delete Youth',
+                  tooltip: 'Delete Yuvan',
                   onTap: () => controller.requestDeleteYouth(youth),
                 ),
               ],
@@ -308,6 +434,85 @@ class YouthTable extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _showRowMenu(
+    BuildContext context,
+    TapDownDetails details,
+    YouthModel youth,
+  ) {
+    final size = MediaQuery.sizeOf(context);
+    final pos = details.globalPosition;
+
+    showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        pos.dx,
+        pos.dy,
+        size.width - pos.dx,
+        size.height - pos.dy,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+      elevation: 8,
+      items: [
+        PopupMenuItem<String>(
+          value: 'view',
+          height: 42,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.visibility_outlined,
+                size: 16,
+                color: AppThemeData.neonPurple,
+              ),
+              spaceW(width: 10),
+              TextCustom(
+                title: 'View',
+                fontSize: 13.5,
+                fontFamily: FontFamily.medium,
+                color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'pin',
+          height: 42,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.push_pin_rounded,
+                size: 16,
+                color: youth.isPinned
+                    ? AppThemeData.grey5
+                    : AppThemeData.primary50,
+              ),
+              spaceW(width: 10),
+              TextCustom(
+                title: youth.isPinned ? 'Unpin' : 'Pin',
+                fontSize: 13.5,
+                fontFamily: FontFamily.medium,
+                color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ).then((value) {
+      if (value == 'view') {
+        onView(youth);
+      } else if (value == 'pin') {
+        controller.togglePin(youth);
+      }
+    });
+  }
+
+  Future<void> _copyMobile(String number) async {
+    await Clipboard.setData(ClipboardData(text: number));
+    ShowToastDialog.showSuccess('Mobile number copied');
   }
 
   Widget _buildStatusPill(String? status) {
@@ -366,7 +571,7 @@ class YouthTable extends StatelessWidget {
 
   Widget _buildEmptyState() {
     final isFiltered = controller.searchQuery.value.isNotEmpty ||
-        controller.statusFilter.value != YouthManagementController.allStatus ||
+        controller.statusFilter.isNotEmpty ||
         controller.onlyAge16To30.value;
 
     return SizedBox(
@@ -390,7 +595,9 @@ class YouthTable extends StatelessWidget {
             ),
             spaceH(height: 14),
             TextCustom(
-              title: isFiltered ? 'No youth match your filters' : 'No youth added yet',
+              title: isFiltered
+                  ? 'No yuvan match your filters'
+                  : 'No yuvan added yet',
               fontSize: 15,
               fontFamily: FontFamily.semiBold,
               color: isDark ? AppThemeData.grey2 : AppThemeData.grey9,
@@ -399,7 +606,7 @@ class YouthTable extends StatelessWidget {
             TextCustom(
               title: isFiltered
                   ? 'Try adjusting search, status or age filters'
-                  : 'Tap + Add Youth to create the first record',
+                  : 'Tap + Add Yuvan to create the first record',
               fontSize: 13,
               fontFamily: FontFamily.regular,
               color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,

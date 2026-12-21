@@ -20,6 +20,17 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
+<script>
+    // Suppress the browser's right-click menu; Flutter handles its own
+    // context menus (row menu, text selection). Native form fields excepted
+    // so right-click paste keeps working.
+    document.addEventListener('contextmenu', function (e) {
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        e.preventDefault();
+    });
+</script>
+
 <script src="flutter_bootstrap.js" async></script>
 
 <script>

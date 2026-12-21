@@ -36,6 +36,7 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
     final isDesktop = MahekResponsive.compatIsDesktop(context);
     final isTablet = MahekResponsive.compatIsTablet(context);
     final c = Get.find<DashboardHomeController>();
+    final screenWidth = MediaQuery.sizeOf(context).width;
 
     return Obx(() {
       if (c.isLoading.value) {
@@ -55,125 +56,133 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
       return Container(
         color: isDark ? AppThemeData.surfaceVoid : AppThemeData.grey1,
         child: isDesktop
-            ? _buildDesktopLayout(c, isDark)
+            ? _buildDesktopLayout(c, isDark, screenWidth)
             : _buildMobileLayout(c, isDark, isTablet),
       );
     });
   }
 
-  Widget _buildDesktopLayout(DashboardHomeController c, bool isDark) {
+  Widget _buildDesktopLayout(
+    DashboardHomeController c,
+    bool isDark,
+    double screenWidth,
+  ) {
+    final contentWidth = (screenWidth - 340).clamp(760.0, 1500.0);
+    final pagePadding = screenWidth >= 1600 ? 28.0 : 22.0;
+    final sidebarWidth = screenWidth >= 1800 ? 320.0 : 292.0;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          flex: 3,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(_spacing),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DashboardHeroSection(
-                  controller: c,
-                  isDark: isDark,
-                  onViewPlan: () => _navigateTo(Routes.PERSONAL_TASKS),
-                ),
-                spaceH(height: _spacing),
-
-                Row(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: contentWidth),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.all(pagePadding),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      flex: 2,
-                      child: TodayFocusSection(
-                        controller: c,
-                        isDark: isDark,
-                        onTaskTap: () => _navigateTo(Routes.PERSONAL_TASKS),
-                        onDueTap: () => _navigateTo(Routes.DUES_TRACKER),
-                        onReminderTap: () => _navigateTo(Routes.REMINDER),
-                        onViewAll: () => _navigateTo(Routes.PERSONAL_TASKS),
-                      ),
+                    DashboardHeroSection(
+                      controller: c,
+                      isDark: isDark,
+                      onViewPlan: () => _navigateTo(Routes.PERSONAL_TASKS),
                     ),
-                    const SizedBox(width: _spacing),
-                    Expanded(
-                      flex: 3,
-                      child: LifeOverviewSection(
-                        controller: c,
-                        isDark: isDark,
-                        onDevicesTap: () => _navigateTo(Routes.MY_DEVICES),
-                        onSubscriptionsTap: () => _navigateTo(Routes.SUBSCRIPTION),
-                        onVaultTap: () => _navigateTo(Routes.AEGIS),
-                        onContactsTap: () => _navigateTo(Routes.MY_CONTACTS),
-                        onViewAll: () => _navigateTo(Routes.SETTINGS),
-                      ),
+                    spaceH(height: _spacing),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: TodayFocusSection(
+                            controller: c,
+                            isDark: isDark,
+                            onTaskTap: () => _navigateTo(Routes.PERSONAL_TASKS),
+                            onDueTap: () => _navigateTo(Routes.DUES_TRACKER),
+                            onReminderTap: () => _navigateTo(Routes.REMINDER),
+                            onViewAll: () => _navigateTo(Routes.PERSONAL_TASKS),
+                          ),
+                        ),
+                        const SizedBox(width: _spacing),
+                        Expanded(
+                          flex: 3,
+                          child: LifeOverviewSection(
+                            controller: c,
+                            isDark: isDark,
+                            onDevicesTap: () => _navigateTo(Routes.MY_DEVICES),
+                            onSubscriptionsTap: () => _navigateTo(Routes.SUBSCRIPTION),
+                            onVaultTap: () => _navigateTo(Routes.AEGIS),
+                            onContactsTap: () => _navigateTo(Routes.MY_CONTACTS),
+                            onViewAll: () => _navigateTo(Routes.SETTINGS),
+                          ),
+                        ),
+                      ],
                     ),
+                    spaceH(height: _spacing),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: FinancialSnapshotCard(
+                            controller: c,
+                            isDark: isDark,
+                            onDuesTap: () => _navigateTo(Routes.DUES_TRACKER),
+                            onViewAll: () => _navigateTo(Routes.DUES_TRACKER),
+                          ),
+                        ),
+                        const SizedBox(width: _spacing),
+                        Expanded(
+                          flex: 2,
+                          child: SecurityStatusCard(
+                            controller: c,
+                            isDark: isDark,
+                            onTap: () => _navigateTo(Routes.AEGIS),
+                          ),
+                        ),
+                      ],
+                    ),
+                    spaceH(height: _spacing),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: UpcomingTimelineSection(
+                            controller: c,
+                            isDark: isDark,
+                            onViewAll: () => _navigateTo(Routes.REMINDER),
+                          ),
+                        ),
+                        const SizedBox(width: _spacing),
+                        Expanded(
+                          flex: 2,
+                          child: ActivityFeedSection(
+                            controller: c,
+                            isDark: isDark,
+                            onViewAll: () => _navigateTo(Routes.MY_PURCHASES),
+                          ),
+                        ),
+                      ],
+                    ),
+                    spaceH(height: _spacing),
+                    _buildQuickActions(c, isDark),
                   ],
                 ),
-                spaceH(height: _spacing),
-
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: FinancialSnapshotCard(
-                        controller: c,
-                        isDark: isDark,
-                        onDuesTap: () => _navigateTo(Routes.DUES_TRACKER),
-                        onViewAll: () => _navigateTo(Routes.DUES_TRACKER),
-                      ),
-                    ),
-                    const SizedBox(width: _spacing),
-                    Expanded(
-                      flex: 2,
-                      child: SecurityStatusCard(
-                        controller: c,
-                        isDark: isDark,
-                        onTap: () => _navigateTo(Routes.AEGIS),
-                      ),
-                    ),
-                  ],
-                ),
-                spaceH(height: _spacing),
-
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: UpcomingTimelineSection(
-                        controller: c,
-                        isDark: isDark,
-                        onViewAll: () => _navigateTo(Routes.REMINDER),
-                      ),
-                    ),
-                    const SizedBox(width: _spacing),
-                    Expanded(
-                      flex: 2,
-                      child: ActivityFeedSection(
-                        controller: c,
-                        isDark: isDark,
-                        onViewAll: () => _navigateTo(Routes.MY_PURCHASES),
-                      ),
-                    ),
-                  ],
-                ),
-                spaceH(height: _spacing),
-
-                _buildQuickActions(c, isDark),
-              ],
+              ),
             ),
           ),
         ),
 
         SizedBox(
-          width: 300,
+          width: sidebarWidth,
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(
-              top: _spacing,
-              right: _spacing,
-              bottom: _spacing,
+            padding: EdgeInsets.only(
+              top: pagePadding,
+              right: pagePadding,
+              bottom: pagePadding,
             ),
             child: ProfileSidebarSection(controller: c, isDark: isDark),
           ),

@@ -90,6 +90,7 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = MediaQuery.sizeOf(context).width < 720;
     final now = DateTime.now();
     final hour = now.hour;
     final period = _loaded ? _getTimePeriod() : (hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 20 ? 'evening' : 'night');
@@ -162,18 +163,18 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         gradient: heroGradient,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6D28D9).withValues(alpha: 0.3),
-            blurRadius: 40,
-            offset: const Offset(0, 12),
+            color: const Color(0xFF312E81).withValues(alpha: 0.22),
+            blurRadius: 28,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
             // Grid pattern
@@ -189,10 +190,10 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
             // Night decorations
             if (isNight) ...[
               // Stars
-              ...List.generate(20, (i) {
+              ...List.generate(isCompact ? 8 : 20, (i) {
                 final rng = math.Random(i);
                 return Positioned(
-                  left: rng.nextDouble() * 400 + 50,
+                  left: rng.nextDouble() * (isCompact ? 180 : 400) + 20,
                   top: rng.nextDouble() * 120 + 10,
                   child: Container(
                     width: rng.nextDouble() * 2 + 1,
@@ -208,21 +209,21 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
 
               // Moon crescent
               Positioned(
-                right: 60,
-                top: 20,
+                right: isCompact ? 24 : 60,
+                top: isCompact ? 12 : 20,
                 child: CustomPaint(
-                  size: const Size(80, 80),
+                  size: Size(isCompact ? 58 : 80, isCompact ? 58 : 80),
                   painter: _MoonPainter(),
                 ),
               ),
 
               // Moon glow
               Positioned(
-                right: 30,
+                right: isCompact ? 8 : 30,
                 top: -10,
                 child: Container(
-                  width: 140,
-                  height: 140,
+                  width: isCompact ? 100 : 140,
+                  height: isCompact ? 100 : 140,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
@@ -241,7 +242,7 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                 left: 0,
                 right: 0,
                 child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width, 80),
+              size: Size(MediaQuery.sizeOf(context).width, isCompact ? 48 : 80),
                   painter: _MountainPainter(),
                 ),
               ),
@@ -249,7 +250,12 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
 
             // Content
             Padding(
-              padding: const EdgeInsets.fromLTRB(28, 20, 28, 18),
+              padding: EdgeInsets.fromLTRB(
+                isCompact ? 18 : 28,
+                isCompact ? 18 : 22,
+                isCompact ? 18 : 28,
+                isCompact ? 16 : 20,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -271,7 +277,7 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                     '$firstName $emoji',
                     style: TextStyle(
                       fontFamily: FontFamily.bold,
-                      fontSize: 26,
+                      fontSize: isCompact ? 23 : 28,
                       color: AppThemeData.primaryWhite,
                       letterSpacing: -0.5,
                       height: 1.15,
@@ -279,19 +285,20 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   // Progress subtitle
                   Text(
                     "You've done $progressPercent% of your daily plan. Rest well and recharge for a better tomorrow.",
                     style: TextStyle(
                       fontFamily: FontFamily.regular,
-                      fontSize: 12,
-                      color: AppThemeData.primaryWhite.withValues(alpha: 0.6),
+                      fontSize: isCompact ? 12 : 13,
+                      color: AppThemeData.primaryWhite.withValues(alpha: 0.78),
+                      height: 1.45,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: isCompact ? 12 : 16),
                   // Stats row
                   Wrap(
                     spacing: 8,
@@ -328,8 +335,9 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                   GestureDetector(
                     onTap: widget.onViewPlan,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 9),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isCompact ? 15 : 18,
+                        vertical: isCompact ? 10 : 9),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
@@ -390,10 +398,10 @@ class _StatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: AppThemeData.primaryWhite.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppThemeData.primaryWhite.withValues(alpha: 0.1)),
       ),
       child: Row(

@@ -11,8 +11,6 @@ class YouthFirestoreUtils {
     try {
       final youthId = MahekConstant.getUuid();
       youth.id = youthId;
-      youth.createdAt = Timestamp.now();
-      youth.updatedAt = Timestamp.now();
 
       await _firestore
           .collection(_collectionName)
@@ -26,7 +24,6 @@ class YouthFirestoreUtils {
 
   static Future<bool> updateYouth(YouthModel youth) async {
     try {
-      youth.updatedAt = Timestamp.now();
       await _firestore
           .collection(_collectionName)
           .doc(youth.id)
@@ -40,6 +37,23 @@ class YouthFirestoreUtils {
   static Future<bool> deleteYouth(String youthId) async {
     try {
       await _firestore.collection(_collectionName).doc(youthId).delete();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Partial update so pinning never clobbers other concurrently-edited fields.
+  static Future<bool> setPinned(
+    String youthId, {
+    required bool isPinned,
+    Timestamp? pinnedAt,
+  }) async {
+    try {
+      await _firestore.collection(_collectionName).doc(youthId).update({
+        'isPinned': isPinned,
+        'pinnedAt': pinnedAt,
+      });
       return true;
     } catch (e) {
       return false;
@@ -99,8 +113,53 @@ class YouthFirestoreUtils {
       final statuses = snapshot.docs
           .map((doc) => YouthCustomStatus.fromJson(doc.data()))
           .toList();
-      statuses.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      statuses.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       return statuses;
+    });
+  }
+
+  // ── Managed addresses (youth_addresses collection) ──────────────
+
+  static Future<bool> addAddress(AddressModel address) async {
+    try {
+      final addressId = MahekConstant.getUuid();
+      address.id = addressId;
+
+      await _firestore
+          .collection(CollectionName.youthAddresses)
+          .doc(addressId)
+          .set(address.toJson());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<bool> deleteAddress(String addressId) async {
+    try {
+      await _firestore
+          .collection(CollectionName.youthAddresses)
+          .doc(addressId)
+          .delete();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Stream<List<AddressModel>> getUserAddresses(String ownerId) {
+    return _firestore
+        .collection(CollectionName.youthAddresses)
+        .where('ownerId', isEqualTo: ownerId)
+        .snapshots()
+        .map((snapshot) {
+      final addresses = snapshot.docs
+          .map((doc) => AddressModel.fromJson(doc.data()))
+          .toList();
+      addresses.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      return addresses;
     });
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:maheksync/app/constant/show_toast.dart';
 import 'package:maheksync/app/models/youth_model.dart';
 import 'package:maheksync/app/utils/app_colors.dart';
 import 'package:maheksync/app/utils/font_family.dart';
@@ -39,7 +41,21 @@ class YouthDetailsDialog extends StatelessWidget {
   String get _age =>
       youth.birthDate == null ? 'Not Available' : youth.formattedAge;
 
-  DateTime? get _addedOn => youth.createdAt?.toDate();
+  String get _address {
+    final value = youth.address?.trim() ?? '';
+    return value.isEmpty ? 'Not Available' : value;
+  }
+
+  /// Null when empty — hides the copy button.
+  String? get _mobileCopy {
+    final value = youth.mobileNumber?.trim() ?? '';
+    return value.isEmpty ? null : value;
+  }
+
+  String? get _addressCopy {
+    final value = youth.address?.trim() ?? '';
+    return value.isEmpty ? null : value;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,8 +97,6 @@ class YouthDetailsDialog extends StatelessWidget {
               _buildProfile(isSmall),
               spaceH(height: 20),
               _buildBasicInformation(),
-              spaceH(height: 16),
-              _buildNotesCard(),
               spaceH(height: 20),
               _buildFooter(context),
             ],
@@ -116,7 +130,7 @@ class YouthDetailsDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextCustom(
-                title: 'View Youth',
+                title: 'View Yuvan',
                 fontSize: isSmall ? 15 : 17,
                 fontFamily: FontFamily.bold,
                 color:
@@ -124,7 +138,7 @@ class YouthDetailsDialog extends StatelessWidget {
               ),
               spaceH(height: 3),
               TextCustom(
-                title: 'View complete information of this youth',
+                title: 'View complete information of this yuvan',
                 fontSize: isSmall ? 11.5 : 13,
                 fontFamily: FontFamily.regular,
                 color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
@@ -156,17 +170,25 @@ class YouthDetailsDialog extends StatelessWidget {
 
   Widget _buildProfile(bool isSmall) {
     final avatarSize = isSmall ? 96.0 : 130.0;
+    final padding = avatarSize * 0.10;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(avatarSize / 2),
-          child: Image.asset(
-            'assets/images/orange_man.png',
+        // Orange circular backdrop behind the transparent character art.
+        ClipOval(
+          child: Container(
             width: avatarSize,
             height: avatarSize,
-            fit: BoxFit.cover,
+            color: AppThemeData.neonOrange,
+            padding: EdgeInsets.all(padding),
+            alignment: Alignment.center,
+            child: Image.asset(
+              'assets/images/orange_man.png',
+              width: avatarSize - padding * 2,
+              height: avatarSize - padding * 2,
+              fit: BoxFit.contain,
+            ),
           ),
         ),
         spaceW(width: isSmall ? 16 : 26),
@@ -219,7 +241,7 @@ class YouthDetailsDialog extends StatelessWidget {
               final cells = <Widget>[
                 _infoCell(
                   icon: Icons.person_outline_rounded,
-                  label: 'Youth Name',
+                  label: 'Yuvan Name',
                   value: _name,
                 ),
                 _infoCell(
@@ -230,7 +252,7 @@ class YouthDetailsDialog extends StatelessWidget {
                 ),
                 _infoCell(
                   icon: Icons.cake_outlined,
-                  label: 'Youth Age',
+                  label: 'Yuvan Age',
                   value: _age,
                   sub: youth.birthDate == null ? null : '(As of today)',
                 ),
@@ -239,16 +261,17 @@ class YouthDetailsDialog extends StatelessWidget {
                   icon: Icons.call_outlined,
                   label: 'Mobile Number',
                   value: _mobile,
+                  copyText: _mobileCopy,
+                  copyMessage: 'Mobile number copied',
                 ),
                 _infoCell(
-                  icon: Icons.event_available_outlined,
-                  label: 'Added On',
-                  value: _addedOn == null
-                      ? 'Not Available'
-                      : DateFormat('dd/MM/yyyy').format(_addedOn!),
-                  sub: _addedOn == null
-                      ? null
-                      : DateFormat('d MMMM yyyy').format(_addedOn!),
+                  icon: Icons.location_on_outlined,
+                  label: 'Address',
+                  value: _address,
+                  copyText: _addressCopy,
+                  copyMessage: 'Address copied',
+                  valueFontFamily: FontFamily.notoSansGujarati,
+                  valueMaxLine: 2,
                 ),
               ];
 
@@ -291,6 +314,10 @@ class YouthDetailsDialog extends StatelessWidget {
     required String label,
     required String value,
     String? sub,
+    String? copyText,
+    String? copyMessage,
+    String valueFontFamily = FontFamily.semiBold,
+    int valueMaxLine = 1,
   }) {
     return Container(
       width: double.infinity,
@@ -315,11 +342,11 @@ class YouthDetailsDialog extends StatelessWidget {
                 TextCustom(
                   title: value,
                   fontSize: 14.5,
-                  fontFamily: FontFamily.semiBold,
+                  fontFamily: valueFontFamily,
                   color: isDark
                       ? AppThemeData.primaryWhite
                       : AppThemeData.grey10,
-                  maxLine: 1,
+                  maxLine: valueMaxLine,
                 ),
                 if (sub != null) ...[
                   spaceH(height: 3),
@@ -334,9 +361,51 @@ class YouthDetailsDialog extends StatelessWidget {
               ],
             ),
           ),
+          if (copyText != null) ...[
+            spaceW(width: 8),
+            _copyButton(
+              text: copyText,
+              message: copyMessage ?? 'Copied',
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  Widget _copyButton({required String text, required String message}) {
+    return Tooltip(
+      message: 'Copy',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => _copy(text, message),
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: isDark ? AppThemeData.grey9 : AppThemeData.grey2,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark ? AppThemeData.grey7 : AppThemeData.grey3,
+                width: 0.7,
+              ),
+            ),
+            child: Icon(
+              Icons.copy_rounded,
+              size: 15,
+              color: isDark ? AppThemeData.grey4 : AppThemeData.grey6,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _copy(String text, String message) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    ShowToastDialog.showSuccess(message);
   }
 
   Widget _statusCell() {
@@ -364,43 +433,6 @@ class YouthDetailsDialog extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: YouthStatusPill(status: youth.status, isDark: isDark),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Additional Notes ──────────────────────────────────────────────
-
-  Widget _buildNotesCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: _cellDecoration(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _iconTile(Icons.sticky_note_2_outlined),
-          spaceW(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextCustom(
-                  title: 'Additional Notes',
-                  fontSize: 11.5,
-                  fontFamily: FontFamily.medium,
-                  color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
-                ),
-                spaceH(height: 4),
-                TextCustom(
-                  title: 'No additional notes available.',
-                  fontSize: 14,
-                  fontFamily: FontFamily.regular,
-                  color: isDark ? AppThemeData.grey2 : AppThemeData.grey9,
                 ),
               ],
             ),
