@@ -28,33 +28,43 @@ class YouthManagementView extends GetView<YouthManagementController> {
     final isMobile = MahekResponsive.compatIsMobile(context);
     final pad = MahekResponsive.responsivePadding(context);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppThemeData.primaryBlack : AppThemeData.grey1,
-      floatingActionButton: _buildBirthdayFab(isDark),
-      // Pinned to the exact bottom of the page (Dock style). The list area
-      // above scrolls on its own, so the footer never follows content.
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.fromLTRB(pad.left, 10, pad.right, pad.bottom),
-        child: _buildTotalFooter(isDark),
-      ),
-      body: _ScrollArea(
-        padding: pad,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildHeader(context, isDark, isMobile),
-            spaceH(height: 18),
-            _buildSummary(isDark),
-            spaceH(height: 16),
-            _buildToolbar(context, isDark, isMobile),
-            spaceH(height: 16),
-            YouthTable(
-              controller: controller,
-              isDark: isDark,
-              onView: (youth) => _openDetails(context, isDark, youth),
-              onEdit: (youth) => _openForm(context, isDark, youth: youth),
-            ),
-          ],
+    final typography = MediaQuery.of(context).copyWith(
+      // Youth screens use a slightly larger reading scale consistently,
+      // including the dialogs opened from this page.
+      textScaler: const TextScaler.linear(1.12),
+    );
+    return MediaQuery(
+      data: typography,
+      child: Scaffold(
+        backgroundColor: isDark
+            ? AppThemeData.primaryBlack
+            : AppThemeData.grey1,
+        floatingActionButton: _buildBirthdayFab(isDark),
+        // Pinned to the exact bottom of the page (Dock style). The list area
+        // above scrolls on its own, so the footer never follows content.
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.fromLTRB(pad.left, 10, pad.right, pad.bottom),
+          child: _buildTotalFooter(isDark),
+        ),
+        body: _ScrollArea(
+          padding: pad,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(context, isDark, isMobile),
+              spaceH(height: 18),
+              _buildSummary(isDark),
+              spaceH(height: 16),
+              _buildToolbar(context, isDark, isMobile),
+              spaceH(height: 16),
+              YouthTable(
+                controller: controller,
+                isDark: isDark,
+                onView: (youth) => _openDetails(context, isDark, youth),
+                onEdit: (youth) => _openForm(context, isDark, youth: youth),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -63,61 +73,52 @@ class YouthManagementView extends GetView<YouthManagementController> {
   void _openForm(BuildContext context, bool isDark, {YouthModel? youth}) {
     showDialog(
       context: context,
-      barrierColor:
-          isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black26,
-      builder: (_) => YouthFormDialog(
-        controller: controller,
-        isDark: isDark,
-        youth: youth,
-      ),
+      barrierColor: isDark
+          ? Colors.black.withValues(alpha: 0.6)
+          : Colors.black26,
+      builder: (_) =>
+          YouthFormDialog(controller: controller, isDark: isDark, youth: youth),
     );
   }
 
   void _openExport(BuildContext context, bool isDark) {
     showDialog(
       context: context,
-      barrierColor:
-          isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black26,
-      builder: (_) => YouthExportDialog(
-        controller: controller,
-        isDark: isDark,
-      ),
+      barrierColor: isDark
+          ? Colors.black.withValues(alpha: 0.6)
+          : Colors.black26,
+      builder: (_) => YouthExportDialog(controller: controller, isDark: isDark),
     );
   }
 
   void _openStatusDialog(BuildContext context, bool isDark) {
     showDialog(
       context: context,
-      barrierColor:
-          isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black26,
-      builder: (_) => YouthStatusDialog(
-        controller: controller,
-        isDark: isDark,
-      ),
+      barrierColor: isDark
+          ? Colors.black.withValues(alpha: 0.6)
+          : Colors.black26,
+      builder: (_) => YouthStatusDialog(controller: controller, isDark: isDark),
     );
   }
 
   void _openDetails(BuildContext context, bool isDark, YouthModel youth) {
     showDialog(
       context: context,
-      barrierColor:
-          isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black26,
-      builder: (_) => YouthDetailsDialog(
-        youth: youth,
-        isDark: isDark,
-      ),
+      barrierColor: isDark
+          ? Colors.black.withValues(alpha: 0.6)
+          : Colors.black26,
+      builder: (_) => YouthDetailsDialog(youth: youth, isDark: isDark),
     );
   }
 
   void _openBirthdayDialog(BuildContext context, bool isDark) {
     showDialog(
       context: context,
-      barrierColor:
-          isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black26,
-      builder: (_) => YouthBirthdayDialog(
-        controller: controller,
-        isDark: isDark,
-      ),
+      barrierColor: isDark
+          ? Colors.black.withValues(alpha: 0.6)
+          : Colors.black26,
+      builder: (_) =>
+          YouthBirthdayDialog(controller: controller, isDark: isDark),
     );
   }
 
@@ -136,11 +137,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
 
   // ── Header ────────────────────────────────────────────────────────
 
-  Widget _buildHeader(
-    BuildContext context,
-    bool isDark,
-    bool isMobile,
-  ) {
+  Widget _buildHeader(BuildContext context, bool isDark, bool isMobile) {
     final title = TextCustom(
       title: YouthManagementController.gujaratiTitle,
       fontSize: isMobile ? 19 : 27,
@@ -224,8 +221,9 @@ class YouthManagementView extends GetView<YouthManagementController> {
           spaceW(width: 12),
           RoundShapeButton(
             title: 'Export PDF',
-            buttonColor:
-                isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+            buttonColor: isDark
+                ? AppThemeData.surfaceElevated
+                : AppThemeData.primaryWhite,
             buttonTextColor: isDark ? AppThemeData.grey2 : AppThemeData.grey10,
             borderColor: isDark ? AppThemeData.grey7 : AppThemeData.grey3,
             borderRadius: 12,
@@ -260,7 +258,9 @@ class YouthManagementView extends GetView<YouthManagementController> {
         vertical: isMobile ? 14 : 16,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+        color: isDark
+            ? AppThemeData.surfaceElevated
+            : AppThemeData.primaryWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDark ? AppThemeData.surfaceBorder : AppThemeData.grey3,
@@ -268,7 +268,9 @@ class YouthManagementView extends GetView<YouthManagementController> {
         ),
         boxShadow: [
           BoxShadow(
-            color: AppThemeData.primaryBlack.withValues(alpha: isDark ? 0.2 : 0.05),
+            color: AppThemeData.primaryBlack.withValues(
+              alpha: isDark ? 0.2 : 0.05,
+            ),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -302,10 +304,12 @@ class YouthManagementView extends GetView<YouthManagementController> {
                         buttonColor: isDark
                             ? AppThemeData.surfaceElevated
                             : AppThemeData.primaryWhite,
-                        buttonTextColor:
-                            isDark ? AppThemeData.grey2 : AppThemeData.grey10,
-                        borderColor:
-                            isDark ? AppThemeData.grey7 : AppThemeData.grey3,
+                        buttonTextColor: isDark
+                            ? AppThemeData.grey2
+                            : AppThemeData.grey10,
+                        borderColor: isDark
+                            ? AppThemeData.grey7
+                            : AppThemeData.grey3,
                         borderRadius: 12,
                         height: 42,
                         textSize: 13,
@@ -418,10 +422,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
         return Obx(() {
           final search = _buildSearchBar(isDark);
           final dropdowns = [
-            YouthStatusFilterDropdown(
-              controller: controller,
-              isDark: isDark,
-            ),
+            YouthStatusFilterDropdown(controller: controller, isDark: isDark),
             spaceW(width: 12),
             _buildDropdown<String>(
               isDark: isDark,
@@ -435,8 +436,9 @@ class YouthManagementView extends GetView<YouthManagementController> {
             spaceW(width: 12),
             _buildDropdown<String>(
               isDark: isDark,
-              value:
-                  controller.sortAscending.value ? 'Ascending' : 'Descending',
+              value: controller.sortAscending.value
+                  ? 'Ascending'
+                  : 'Descending',
               items: const ['Ascending', 'Descending'],
               width: 150,
               leadingIcon: Icons.swap_vert_rounded,
@@ -456,8 +458,8 @@ class YouthManagementView extends GetView<YouthManagementController> {
             isDark: isDark,
             checked: controller.groupByAddress.value,
             label: 'Group by Address',
-            onTap: () => controller
-                .setGroupByAddress(!controller.groupByAddress.value),
+            onTap: () =>
+                controller.setGroupByAddress(!controller.groupByAddress.value),
           );
 
           if (inRow) {
@@ -479,10 +481,7 @@ class YouthManagementView extends GetView<YouthManagementController> {
             runSpacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SizedBox(
-                width: width >= 640 ? 340 : width,
-                child: search,
-              ),
+              SizedBox(width: width >= 640 ? 340 : width, child: search),
               ...dropdowns,
               ageCheckbox,
               groupCheckbox,
@@ -495,68 +494,70 @@ class YouthManagementView extends GetView<YouthManagementController> {
 
   Widget _buildSearchBar(bool isDark) {
     return Container(
-        decoration: BoxDecoration(
-          color: isDark ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-          border: Border.all(
-            color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
-            width: 0.5,
+      decoration: BoxDecoration(
+        color: isDark ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
+        ],
+        border: Border.all(
+          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+          width: 0.5,
         ),
-        child: TextField(
-          controller: controller.searchController,
-          style: TextStyle(
-            fontFamily: FontFamily.medium,
+      ),
+      child: TextField(
+        controller: controller.searchController,
+        style: TextStyle(
+          fontFamily: FontFamily.medium,
+          fontSize: 14,
+          color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+        ),
+        decoration: InputDecoration(
+          hintText: 'Search yuvan name, mobile or address...',
+          hintStyle: TextStyle(
+            fontFamily: FontFamily.regular,
             fontSize: 14,
-            color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+            color: isDark ? AppThemeData.grey6 : AppThemeData.grey5,
           ),
-          decoration: InputDecoration(
-            hintText: 'Search yuvan name, mobile or address...',
-            hintStyle: TextStyle(
-              fontFamily: FontFamily.regular,
-              fontSize: 14,
-              color: isDark ? AppThemeData.grey6 : AppThemeData.grey5,
+          prefixIcon: Container(
+            margin: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppThemeData.primary50.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            prefixIcon: Container(
-              margin: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppThemeData.primary50.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.search_rounded,
-                color: AppThemeData.primary50,
-                size: 20,
-              ),
+            child: Icon(
+              Icons.search_rounded,
+              color: AppThemeData.primary50,
+              size: 20,
             ),
-            suffixIcon: controller.searchQuery.value.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear',
-                    onPressed: controller.clearSearch,
-                    icon: Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
-                    ),
+          ),
+          suffixIcon: controller.searchQuery.value.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear',
+                  onPressed: controller.clearSearch,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
                   ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            filled: true,
-            fillColor: Colors.transparent,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
+          filled: true,
+          fillColor: Colors.transparent,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
           ),
         ),
+      ),
     );
   }
 
@@ -592,8 +593,9 @@ class YouthManagementView extends GetView<YouthManagementController> {
           child: DropdownButton<T>(
             value: value,
             isExpanded: true,
-            dropdownColor:
-                isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+            dropdownColor: isDark
+                ? AppThemeData.surfaceElevated
+                : AppThemeData.primaryWhite,
             icon: Icon(
               Icons.keyboard_arrow_down_rounded,
               color: AppThemeData.primary50,
@@ -693,14 +695,17 @@ class YouthManagementView extends GetView<YouthManagementController> {
     return Obx(() {
       final count = controller.filteredYouths.length;
       final filtered = controller.hasActiveFilters;
-      final label =
-          filtered ? 'Total Filter Yuvan: $count' : 'Total Yuvan: $count';
+      final label = filtered
+          ? 'Total Filter Yuvan: $count'
+          : 'Total Yuvan: $count';
       final statusLabel = filtered ? 'Showing Filtered' : 'Showing All';
 
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+          color: isDark
+              ? AppThemeData.surfaceElevated
+              : AppThemeData.primaryWhite,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isDark ? AppThemeData.surfaceBorder : AppThemeData.grey3,
@@ -708,8 +713,9 @@ class YouthManagementView extends GetView<YouthManagementController> {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppThemeData.primaryBlack
-                  .withValues(alpha: isDark ? 0.2 : 0.05),
+              color: AppThemeData.primaryBlack.withValues(
+                alpha: isDark ? 0.2 : 0.05,
+              ),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),

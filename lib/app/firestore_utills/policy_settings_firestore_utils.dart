@@ -1,35 +1,75 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:maheksync/app/constant/collection_name.dart';
 
+/// A snapshot of the three policy documents stored in Firestore.
+class PolicySnapshot {
+  const PolicySnapshot({
+    required this.termsAndConditions,
+    required this.privacyPolicy,
+    required this.aboutApp,
+    this.updatedAt,
+    this.isDefaultTemplate = false,
+  });
+
+  final String termsAndConditions;
+  final String privacyPolicy;
+  final String aboutApp;
+
+  /// When the policy content was last published, if known.
+  final DateTime? updatedAt;
+
+  /// True when no policy document exists yet and starter content is shown.
+  final bool isDefaultTemplate;
+}
+
 class PolicySettingsFirestoreUtils {
   static const String _docId = 'policy_data';
 
-  static DocumentReference get _doc =>
-      FirebaseFirestore.instance.collection(CollectionName.policySettings).doc(_docId);
+  static DocumentReference get _doc => FirebaseFirestore.instance
+      .collection(CollectionName.policySettings)
+      .doc(_docId);
 
-  static Future<Map<String, String>> getPolicies() async {
-    try {
-      final doc = await _doc.get();
-      if (doc.exists && doc.data() != null) {
-        final data = doc.data() as Map<String, dynamic>;
-        return {
-          'termsAndConditions': (data['termsAndConditions'] ?? '') as String,
-          'privacyPolicy': (data['privacyPolicy'] ?? '') as String,
-          'aboutApp': (data['aboutApp'] ?? '') as String,
-        };
-      }
-      return {
-        'termsAndConditions': _defaultTerms,
-        'privacyPolicy': _defaultPrivacy,
-        'aboutApp': _defaultAbout,
-      };
-    } catch (_) {
-      return {
-        'termsAndConditions': _defaultTerms,
-        'privacyPolicy': _defaultPrivacy,
-        'aboutApp': _defaultAbout,
-      };
+  /// Loads the current policy content.
+  ///
+  /// Throws when Firestore is unreachable so the editor can show a retry state
+  /// instead of silently replacing published content with the defaults.
+  static Future<PolicySnapshot> loadPolicies() async {
+    final doc = await _doc.get();
+    final data = doc.data();
+    if (!doc.exists || data is! Map) {
+      return PolicySnapshot(
+        termsAndConditions: _defaultTerms,
+        privacyPolicy: _defaultPrivacy,
+        aboutApp: _defaultAbout,
+        isDefaultTemplate: true,
+      );
     }
+    final policyData = Map<String, dynamic>.from(data);
+    return PolicySnapshot(
+      termsAndConditions: _readString(policyData['termsAndConditions']),
+      privacyPolicy: _readString(policyData['privacyPolicy']),
+      aboutApp: _readString(policyData['aboutApp']),
+      updatedAt: _readDate(policyData['updatedAt']),
+    );
+  }
+
+  /// Backwards-compatible map view of the stored policies.
+  static Future<Map<String, String>> getPolicies() async {
+    final snapshot = await loadPolicies();
+    return {
+      'termsAndConditions': snapshot.termsAndConditions,
+      'privacyPolicy': snapshot.privacyPolicy,
+      'aboutApp': snapshot.aboutApp,
+    };
+  }
+
+  static String _readString(Object? value) => value is String ? value : '';
+
+  static DateTime? _readDate(Object? value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    return null;
   }
 
   static Stream<DocumentSnapshot> getPoliciesStream() {
@@ -54,7 +94,8 @@ class PolicySettingsFirestoreUtils {
     }
   }
 
-  static final String _defaultTerms = '''Terms & Conditions
+  static final String _defaultTerms =
+      '''Terms & Conditions
 
 Last updated: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}
 
@@ -78,7 +119,8 @@ MahekSync is provided "as is" without warranties of any kind.
 6. Changes to Terms
 We reserve the right to modify these terms at any time.''';
 
-  static final String _defaultPrivacy = '''Privacy Policy
+  static final String _defaultPrivacy =
+      '''Privacy Policy
 
 Last updated: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}
 

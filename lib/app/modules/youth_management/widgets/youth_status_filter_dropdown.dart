@@ -50,10 +50,13 @@ class YouthStatusFilterDropdown extends StatelessWidget {
             left: offset.dx,
             top: offset.dy + box.size.height + 6,
             width: width,
-            child: _StatusFilterPanel(
-              controller: controller,
-              isDark: isDark,
-              options: _options,
+            child: Material(
+              type: MaterialType.transparency,
+              child: _StatusFilterPanel(
+                controller: controller,
+                isDark: isDark,
+                options: _options,
+              ),
             ),
           ),
         ],
