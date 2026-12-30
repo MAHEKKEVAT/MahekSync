@@ -9,6 +9,12 @@ class AuthMiddleware extends GetMiddleware {
   RouteSettings? redirect(String? route) {
     final user = FirebaseAuth.instance.currentUser;
 
+    // A restored Firebase session should never show the login form again,
+    // including when the login URL is opened directly or refreshed.
+    if (user != null && route == Routes.LOGIN_SCREEN) {
+      return const RouteSettings(name: Routes.DASHBOARD);
+    }
+
     if (user == null && route != Routes.LOGIN_SCREEN) {
       return const RouteSettings(name: Routes.LOGIN_SCREEN);
     }

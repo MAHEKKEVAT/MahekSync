@@ -1,5 +1,6 @@
 // lib/app/modules/auth/controllers/auth_controller.dart
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:maheksync/app/constant/collection_name.dart';
@@ -43,8 +44,6 @@ class AuthController extends GetxController {
     passwordController.clear();
   }
 
-
-
   Future<void> signInWithEmailAndPassword({
     required String email,
     required String password,
@@ -58,6 +57,15 @@ class AuthController extends GetxController {
     isLoading.value = true;
 
     try {
+      // Firebase Auth manages the browser session securely. Local persistence
+      // survives refreshes/restarts; session persistence ends with the browser
+      // session and never stores the password in app storage.
+      if (kIsWeb) {
+        await _auth.setPersistence(
+          rememberMe ? Persistence.LOCAL : Persistence.SESSION,
+        );
+      }
+
       // Try to sign in
       UserCredential userCredential;
 
@@ -114,7 +122,9 @@ class AuthController extends GetxController {
           MahekConstant.ownerModel = userModel;
           MahekConstant.isLogin = true;
 
-          ShowToastDialog.showSuccess('Welcome back, ${userModel.fullName ?? 'User'}!');
+          ShowToastDialog.showSuccess(
+            'Welcome back, ${userModel.fullName ?? 'User'}!',
+          );
 
           // Navigate to dashboard
           Get.offAllNamed(Routes.DASHBOARD);
@@ -181,9 +191,7 @@ class AuthController extends GetxController {
   void forgotPassword() {
     Get.dialog(
       AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Reset Password'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -235,9 +243,13 @@ class AuthController extends GetxController {
                   ShowToastDialog.showSuccess('Password reset email sent');
                 } on FirebaseAuthException catch (e) {
                   if (e.code == 'user-not-found') {
-                    ShowToastDialog.showError('No account found with this email');
+                    ShowToastDialog.showError(
+                      'No account found with this email',
+                    );
                   } else {
-                    ShowToastDialog.showError(e.message ?? 'Error sending reset email');
+                    ShowToastDialog.showError(
+                      e.message ?? 'Error sending reset email',
+                    );
                   }
                 }
               }

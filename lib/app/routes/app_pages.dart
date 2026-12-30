@@ -75,10 +75,7 @@ class AppPages {
     return GetPage(
       name: name,
       page: () => const DashboardView(),
-      bindings: [
-        DashboardBinding(),
-        if (screenBinding != null) screenBinding,
-      ],
+      bindings: [DashboardBinding(), if (screenBinding != null) screenBinding],
       middlewares: [AuthMiddleware()],
       transition: Transition.fadeIn,
     );
@@ -94,6 +91,7 @@ class AppPages {
       name: _Paths.LOGIN_SCREEN,
       page: () => const LoginScreenView(),
       binding: LoginScreenBinding(),
+      middlewares: [AuthMiddleware()],
     ),
     GetPage(
       name: _Paths.AUTH,
@@ -160,26 +158,29 @@ class AppPages {
     _dashboardPage(_Paths.MY_PURCHASES, screenBinding: MyPurchasesBinding()),
     _dashboardPage(_Paths.SUBSCRIPTION, screenBinding: SubscriptionBinding()),
     _dashboardPage(_Paths.DUES_TRACKER, screenBinding: DuesTrackerBinding()),
-    _dashboardPage(_Paths.PAYMENT_METHODS,
-        screenBinding: PaymentMethodsBinding()),
+    _dashboardPage(
+      _Paths.PAYMENT_METHODS,
+      screenBinding: PaymentMethodsBinding(),
+    ),
     _dashboardPage(_Paths.REMINDER, screenBinding: ReminderBinding()),
-    _dashboardPage(_Paths.PERSONAL_TASKS,
-        screenBinding: PersonalTasksBinding()),
+    _dashboardPage(
+      _Paths.PERSONAL_TASKS,
+      screenBinding: PersonalTasksBinding(),
+    ),
     _dashboardPage(_Paths.AEGIS, screenBinding: AegisBinding()),
-    _dashboardPage(_Paths.SMART_MAP_DASHBOARD,
-        screenBinding: SmartMapDashboardBinding()),
-    _dashboardPage(_Paths.MY_CONTACTS,
-        screenBinding: MyContactsBinding()),
-    _dashboardPage(_Paths.GENERATE_BILL,
-        screenBinding: GenerateBillBinding()),
-    _dashboardPage(_Paths.IMAGE_TO_TEXT,
-        screenBinding: ImageToTextBinding()),
-  _dashboardPage(_Paths.MOVIES,
-screenBinding: MoviesBinding()),
-  _dashboardPage(_Paths.YOUTH_MANAGEMENT,
-      screenBinding: YouthManagementBinding()),
-    _dashboardPage(_Paths.COPIES_BAR,
-      screenBinding: CopiesBarBinding()),
+    _dashboardPage(
+      _Paths.SMART_MAP_DASHBOARD,
+      screenBinding: SmartMapDashboardBinding(),
+    ),
+    _dashboardPage(_Paths.MY_CONTACTS, screenBinding: MyContactsBinding()),
+    _dashboardPage(_Paths.GENERATE_BILL, screenBinding: GenerateBillBinding()),
+    _dashboardPage(_Paths.IMAGE_TO_TEXT, screenBinding: ImageToTextBinding()),
+    _dashboardPage(_Paths.MOVIES, screenBinding: MoviesBinding()),
+    _dashboardPage(
+      _Paths.YOUTH_MANAGEMENT,
+      screenBinding: YouthManagementBinding(),
+    ),
+    _dashboardPage(_Paths.COPIES_BAR, screenBinding: CopiesBarBinding()),
 
     GetPage(
       name: _Paths.CATEGORIES,
