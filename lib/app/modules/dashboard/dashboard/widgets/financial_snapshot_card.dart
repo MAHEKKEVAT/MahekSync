@@ -57,8 +57,11 @@ class FinancialSnapshotCard extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(SolarIconsBold.wallet,
-                        size: 18, color: Colors.white),
+                    child: const Icon(
+                      SolarIconsBold.wallet,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   TextCustom(
@@ -70,8 +73,10 @@ class FinancialSnapshotCard extends StatelessWidget {
                 ],
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppThemeData.surfaceElevated.withValues(alpha: 0.5)
@@ -95,9 +100,11 @@ class FinancialSnapshotCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Icon(Icons.keyboard_arrow_down_rounded,
-                        size: 14,
-                        color: isDark ? AppThemeData.grey4 : AppThemeData.grey6),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 14,
+                      color: isDark ? AppThemeData.grey4 : AppThemeData.grey6,
+                    ),
                   ],
                 ),
               ),
@@ -115,12 +122,26 @@ class FinancialSnapshotCard extends StatelessWidget {
                   ? AppThemeData.surfaceMid.withValues(alpha: 0.2)
                   : AppThemeData.grey2.withValues(alpha: 0.4),
             ),
-            child: CustomPaint(
-              painter: _MiniChartPainter(
-                color: AppThemeData.neonMint,
-                isDark: isDark,
-              ),
-            ),
+            child: controller.latestPurchases.length < 2
+                ? Center(
+                    child: Text(
+                      'Not enough purchase data for a chart',
+                      style: TextStyle(
+                        fontFamily: FontFamily.regular,
+                        fontSize: 11,
+                        color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
+                      ),
+                    ),
+                  )
+                : CustomPaint(
+                    painter: _MiniChartPainter(
+                      values: controller.latestPurchases
+                          .where((purchase) => purchase.price != null)
+                          .map((purchase) => purchase.price!)
+                          .toList(),
+                      color: AppThemeData.neonMint,
+                    ),
+                  ),
           ),
           const SizedBox(height: 20),
 
@@ -240,22 +261,27 @@ class _StatCard extends StatelessWidget {
 }
 
 class _MiniChartPainter extends CustomPainter {
+  final List<double> values;
   final Color color;
-  final bool isDark;
 
-  _MiniChartPainter({required this.color, required this.isDark});
+  _MiniChartPainter({required this.values, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final points = [
-      Offset(0, size.height * 0.6),
-      Offset(size.width * 0.15, size.height * 0.3),
-      Offset(size.width * 0.3, size.height * 0.45),
-      Offset(size.width * 0.5, size.height * 0.2),
-      Offset(size.width * 0.65, size.height * 0.35),
-      Offset(size.width * 0.8, size.height * 0.15),
-      Offset(size.width, size.height * 0.25),
-    ];
+    if (values.length < 2) return;
+    final minValue = values.reduce((a, b) => a < b ? a : b);
+    final maxValue = values.reduce((a, b) => a > b ? a : b);
+    final range = (maxValue - minValue).abs();
+    final points = List.generate(values.length, (index) {
+      final x = values.length == 1
+          ? 0.0
+          : size.width * index / (values.length - 1);
+      final normalized = range == 0 ? 0.5 : (values[index] - minValue) / range;
+      return Offset(
+        x,
+        size.height - normalized * (size.height * 0.75) - size.height * 0.1,
+      );
+    });
 
     // Line
     final linePaint = Paint()
@@ -272,10 +298,7 @@ class _MiniChartPainter extends CustomPainter {
         (points[i - 1].dx + points[i].dx) / 2,
         points[i - 1].dy,
       );
-      final cp2 = Offset(
-        (points[i - 1].dx + points[i].dx) / 2,
-        points[i].dy,
-      );
+      final cp2 = Offset((points[i - 1].dx + points[i].dx) / 2, points[i].dy);
       path.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, points[i].dx, points[i].dy);
     }
     canvas.drawPath(path, linePaint);
@@ -287,14 +310,10 @@ class _MiniChartPainter extends CustomPainter {
     fillPath.close();
 
     final fillPaint = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset(0, 0),
-        Offset(0, size.height),
-        [
-          color.withValues(alpha: 0.15),
-          color.withValues(alpha: 0.0),
-        ],
-      );
+      ..shader = ui.Gradient.linear(Offset(0, 0), Offset(0, size.height), [
+        color.withValues(alpha: 0.15),
+        color.withValues(alpha: 0.0),
+      ]);
     canvas.drawPath(fillPath, fillPaint);
 
     // Dots at data points
@@ -306,5 +325,6 @@ class _MiniChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _MiniChartPainter oldDelegate) =>
+      oldDelegate.values != values || oldDelegate.color != color;
 }

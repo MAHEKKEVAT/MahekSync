@@ -69,7 +69,8 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
     }
     final sunrise = _sunTimes!.sunrise;
     final sunset = _sunTimes!.sunset;
-    if (now.isBefore(sunrise) || now.isAfter(sunset.add(const Duration(minutes: 30)))) {
+    if (now.isBefore(sunrise) ||
+        now.isAfter(sunset.add(const Duration(minutes: 30)))) {
       return 'night';
     }
     final sunrisePlus4 = sunrise.add(const Duration(hours: 4));
@@ -93,24 +94,32 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
     final isCompact = MediaQuery.sizeOf(context).width < 720;
     final now = DateTime.now();
     final hour = now.hour;
-    final period = _loaded ? _getTimePeriod() : (hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 20 ? 'evening' : 'night');
+    final period = _loaded
+        ? _getTimePeriod()
+        : (hour < 12
+              ? 'morning'
+              : hour < 17
+              ? 'afternoon'
+              : hour < 20
+              ? 'evening'
+              : 'night');
     final isNight = _loaded ? _isNight : (hour >= 20 || hour < 6);
     final season = _getSeason();
 
     final greeting = isNight
         ? 'Good Night'
         : hour < 12
-            ? 'Good Morning'
-            : hour < 17
-                ? 'Good Afternoon'
-                : 'Good Evening';
+        ? 'Good Morning'
+        : hour < 17
+        ? 'Good Afternoon'
+        : 'Good Evening';
     final emoji = isNight
         ? '🌙'
         : hour < 12
-            ? '☀️'
-            : hour < 17
-                ? '🌤️'
-                : '🌅';
+        ? '☀️'
+        : hour < 17
+        ? '🌤️'
+        : '🌅';
     final fullName = MahekConstant.ownerModel?.fullName ?? 'Mahek Kevat';
     final firstName = fullName.split(' ').first;
 
@@ -155,11 +164,12 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
     }
 
     final taskPending = widget.controller.pendingTasks;
+    final completedToday = widget.controller.completedTodayTasks;
+    final todayTaskTotal = widget.controller.todayTasks.length;
     final reminderToday = widget.controller.reminderCount.value;
     final toCollect = widget.controller.totalOwedFormatted;
     final dueCount = widget.controller.duesCount.value;
-    final progressPercent =
-        ((taskPending > 0 ? (taskPending * 0.85) : 85)).clamp(0, 100);
+    final progressPercent = (widget.controller.dailyTaskProgress * 100).round();
 
     return Container(
       decoration: BoxDecoration(
@@ -199,8 +209,9 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                     width: rng.nextDouble() * 2 + 1,
                     height: rng.nextDouble() * 2 + 1,
                     decoration: BoxDecoration(
-                      color: AppThemeData.primaryWhite
-                          .withValues(alpha: rng.nextDouble() * 0.4 + 0.2),
+                      color: AppThemeData.primaryWhite.withValues(
+                        alpha: rng.nextDouble() * 0.4 + 0.2,
+                      ),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -242,7 +253,10 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                 left: 0,
                 right: 0,
                 child: CustomPaint(
-              size: Size(MediaQuery.sizeOf(context).width, isCompact ? 48 : 80),
+                  size: Size(
+                    MediaQuery.sizeOf(context).width,
+                    isCompact ? 48 : 80,
+                  ),
                   painter: _MountainPainter(),
                 ),
               ),
@@ -288,7 +302,9 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                   const SizedBox(height: 8),
                   // Progress subtitle
                   Text(
-                    "You've done $progressPercent% of your daily plan. Rest well and recharge for a better tomorrow.",
+                    todayTaskTotal == 0
+                        ? 'No tasks are scheduled for today.'
+                        : '$completedToday of $todayTaskTotal tasks completed today ($progressPercent%).',
                     style: TextStyle(
                       fontFamily: FontFamily.regular,
                       fontSize: isCompact ? 12 : 13,
@@ -337,7 +353,8 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: isCompact ? 15 : 18,
-                        vertical: isCompact ? 10 : 9),
+                        vertical: isCompact ? 10 : 9,
+                      ),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
@@ -348,7 +365,9 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: AppThemeData.neonPurple.withValues(alpha: 0.3),
+                            color: AppThemeData.neonPurple.withValues(
+                              alpha: 0.3,
+                            ),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
@@ -366,8 +385,11 @@ class _DashboardHeroSectionState extends State<DashboardHeroSection> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Icon(Icons.arrow_forward_rounded,
-                              size: 14, color: AppThemeData.primaryWhite),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 14,
+                            color: AppThemeData.primaryWhite,
+                          ),
                         ],
                       ),
                     ),
@@ -402,7 +424,9 @@ class _StatChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppThemeData.primaryWhite.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppThemeData.primaryWhite.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: AppThemeData.primaryWhite.withValues(alpha: 0.1),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -501,27 +525,37 @@ class _SeasonPainter extends CustomPainter {
       final x = rng.nextDouble() * size.width;
       final y = rng.nextDouble() * size.height;
       final len = 8.0 + rng.nextDouble() * 12.0;
-      rainPaint.color = AppThemeData.primaryWhite.withValues(alpha: 0.04 + rng.nextDouble() * 0.03);
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(x - 2, y + len),
-        rainPaint,
+      rainPaint.color = AppThemeData.primaryWhite.withValues(
+        alpha: 0.04 + rng.nextDouble() * 0.03,
       );
+      canvas.drawLine(Offset(x, y), Offset(x - 2, y + len), rainPaint);
     }
 
     final cloudPaint = Paint()
       ..color = AppThemeData.primaryWhite.withValues(alpha: 0.03)
       ..style = PaintingStyle.fill;
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(size.width * 0.3, 25), width: 80, height: 30),
+      Rect.fromCenter(
+        center: Offset(size.width * 0.3, 25),
+        width: 80,
+        height: 30,
+      ),
       cloudPaint,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(size.width * 0.3 + 25, 20), width: 60, height: 25),
+      Rect.fromCenter(
+        center: Offset(size.width * 0.3 + 25, 20),
+        width: 60,
+        height: 25,
+      ),
       cloudPaint,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(size.width * 0.75, 18), width: 70, height: 28),
+      Rect.fromCenter(
+        center: Offset(size.width * 0.75, 18),
+        width: 70,
+        height: 28,
+      ),
       cloudPaint,
     );
   }
@@ -534,7 +568,9 @@ class _SeasonPainter extends CustomPainter {
       final x = rng.nextDouble() * size.width;
       final y = rng.nextDouble() * size.height;
       final r = 1.0 + rng.nextDouble() * 1.5;
-      snowPaint.color = AppThemeData.primaryWhite.withValues(alpha: 0.06 + rng.nextDouble() * 0.04);
+      snowPaint.color = AppThemeData.primaryWhite.withValues(
+        alpha: 0.06 + rng.nextDouble() * 0.04,
+      );
       canvas.drawCircle(Offset(x, y), r, snowPaint);
     }
 

@@ -1,0 +1,93 @@
+// Merge inside match /databases/{database}/documents. Remove overlapping broad grants.
+match /pan_save/{id} {
+  function owned(data) {
+    return request.auth != null && data.ownerId == request.auth.uid;
+  }
+  function valid(data) {
+    return data.keys().hasOnly([
+      'id',
+      'ownerId',
+      'lastName',
+      'firstName',
+      'middleName',
+      'nameAsPerAadhaar',
+      'dateOfBirth',
+      'emailId',
+      'phoneNumber',
+      'fatherLastName',
+      'fatherFirstName',
+      'fatherMiddleName',
+      'motherLastName',
+      'motherFirstName',
+      'motherMiddleName',
+      'aadhaarLastFourDigits',
+      'flatDoorBuilding',
+      'roadStreetBlockSector',
+      'postOffice',
+      'areaLocalityTownCity',
+      'district',
+      'pinCode',
+      'passportNumber',
+      'taxpayerIdentificationNumber',
+      'place',
+      'designation',
+      'currentDate'
+    ]) && data.id == id && data.currentDate is timestamp
+      && data.phoneNumber is string
+      && (data.phoneNumber == '' || data.phoneNumber.matches('^[0-9]{10}$'))
+      && data.aadhaarLastFourDigits is string
+      && (data.aadhaarLastFourDigits == '' || data.aadhaarLastFourDigits.matches('^[0-9]{4}$'))
+      && (('lastName' in data && data.lastName != '')
+          || ('firstName' in data && data.firstName != '')
+          || ('middleName' in data && data.middleName != '')
+          || ('nameAsPerAadhaar' in data && data.nameAsPerAadhaar != '')
+          || ('dateOfBirth' in data && data.dateOfBirth != '')
+          || ('emailId' in data && data.emailId != '')
+          || ('phoneNumber' in data && data.phoneNumber != '')
+          || ('fatherLastName' in data && data.fatherLastName != '')
+          || ('fatherFirstName' in data && data.fatherFirstName != '')
+          || ('fatherMiddleName' in data && data.fatherMiddleName != '')
+          || ('motherLastName' in data && data.motherLastName != '')
+          || ('motherFirstName' in data && data.motherFirstName != '')
+          || ('motherMiddleName' in data && data.motherMiddleName != '')
+          || ('aadhaarLastFourDigits' in data && data.aadhaarLastFourDigits != '')
+          || ('flatDoorBuilding' in data && data.flatDoorBuilding != '')
+          || ('roadStreetBlockSector' in data && data.roadStreetBlockSector != '')
+          || ('postOffice' in data && data.postOffice != '')
+          || ('areaLocalityTownCity' in data && data.areaLocalityTownCity != '')
+          || ('district' in data && data.district != '')
+          || ('pinCode' in data && data.pinCode != '')
+          || ('passportNumber' in data && data.passportNumber != '')
+          || ('taxpayerIdentificationNumber' in data && data.taxpayerIdentificationNumber != '')
+          || ('place' in data && data.place != '')
+          || ('designation' in data && data.designation != ''))
+      && (!('pinCode' in data) || data.pinCode == '' || data.pinCode.matches('^[0-9]{6}$'))
+      && (!('lastName' in data) || data.lastName is string)
+      && (!('firstName' in data) || data.firstName is string)
+      && (!('middleName' in data) || data.middleName is string)
+      && (!('nameAsPerAadhaar' in data) || data.nameAsPerAadhaar is string)
+      && (!('dateOfBirth' in data) || data.dateOfBirth is string)
+      && (!('emailId' in data) || data.emailId is string)
+      && (!('fatherLastName' in data) || data.fatherLastName is string)
+      && (!('fatherFirstName' in data) || data.fatherFirstName is string)
+      && (!('fatherMiddleName' in data) || data.fatherMiddleName is string)
+      && (!('motherLastName' in data) || data.motherLastName is string)
+      && (!('motherFirstName' in data) || data.motherFirstName is string)
+      && (!('motherMiddleName' in data) || data.motherMiddleName is string)
+      && (!('flatDoorBuilding' in data) || data.flatDoorBuilding is string)
+      && (!('roadStreetBlockSector' in data) || data.roadStreetBlockSector is string)
+      && (!('postOffice' in data) || data.postOffice is string)
+      && (!('areaLocalityTownCity' in data) || data.areaLocalityTownCity is string)
+      && (!('district' in data) || data.district is string)
+      && (!('passportNumber' in data) || data.passportNumber is string)
+      && (!('taxpayerIdentificationNumber' in data) || data.taxpayerIdentificationNumber is string)
+      && (!('place' in data) || data.place is string)
+      && (!('designation' in data) || data.designation is string);
+  }
+  allow read, delete: if owned(resource.data);
+  allow create: if owned(request.resource.data) && valid(request.resource.data)
+    && request.resource.data.currentDate == request.time;
+  allow update: if owned(resource.data) && owned(request.resource.data)
+    && valid(request.resource.data)
+    && request.resource.data.currentDate == resource.data.currentDate;
+}

@@ -48,6 +48,7 @@ abstract class Routes {
   static const WEATHER = _Paths.WEATHER;
   static const YOUTH_MANAGEMENT = _Paths.YOUTH_MANAGEMENT;
   static const COPIES_BAR = _Paths.COPIES_BAR;
+  static const panSave = _Paths.panSave;
 }
 
 abstract class _Paths {
@@ -98,4 +99,5 @@ abstract class _Paths {
   static const WEATHER = '/weather';
   static const YOUTH_MANAGEMENT = '/dashboard/youth-management';
   static const COPIES_BAR = '/dashboard/copies-bar';
+  static const panSave = '/dashboard/pan-save';
 }

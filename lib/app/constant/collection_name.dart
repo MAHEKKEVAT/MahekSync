@@ -27,5 +27,7 @@ class CollectionName {
   static const String youthStatuses = "youth_statuses";
   static const String youthAddresses = "youth_addresses";
   static const String copies = "copies";
+  static const String panSave = 'pan_save';
+  static const String secrets = 'secrets';
   static const String copyCategories = "copy_categories";
 }

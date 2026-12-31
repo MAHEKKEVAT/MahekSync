@@ -34,13 +34,13 @@ class _SecurityStatusCardState extends State<SecurityStatusCard>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-    _scoreAnimation = Tween<double>(
-      begin: 0,
-      end: widget.controller.securityScore / 100,
-    ).animate(CurvedAnimation(
-      parent: _animController,
-      curve: Curves.easeOutCubic,
-    ));
+    _scoreAnimation =
+        Tween<double>(
+          begin: 0,
+          end: widget.controller.securityScore / 100,
+        ).animate(
+          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+        );
     _animController.forward();
   }
 
@@ -82,8 +82,11 @@ class _SecurityStatusCardState extends State<SecurityStatusCard>
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(SolarIconsBold.shieldCheck,
-                    size: 18, color: Colors.white),
+                child: const Icon(
+                  SolarIconsBold.shieldCheck,
+                  size: 18,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(width: 14),
               TextCustom(
@@ -108,8 +111,12 @@ class _SecurityStatusCardState extends State<SecurityStatusCard>
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        AppThemeData.success400.withValues(alpha: _scoreAnimation.value * 0.2),
-                        AppThemeData.success400.withValues(alpha: _scoreAnimation.value * 0.05),
+                        AppThemeData.success400.withValues(
+                          alpha: _scoreAnimation.value * 0.2,
+                        ),
+                        AppThemeData.success400.withValues(
+                          alpha: _scoreAnimation.value * 0.05,
+                        ),
                         Colors.transparent,
                       ],
                     ),
@@ -117,7 +124,9 @@ class _SecurityStatusCardState extends State<SecurityStatusCard>
                   child: CustomPaint(
                     painter: _ScoreRingPainter(
                       score: _scoreAnimation.value,
-                      color: isGood ? AppThemeData.success400 : AppThemeData.pending400,
+                      color: isGood
+                          ? AppThemeData.success400
+                          : AppThemeData.pending400,
                       isDark: isDark,
                     ),
                     child: Center(
@@ -141,9 +150,7 @@ class _SecurityStatusCardState extends State<SecurityStatusCard>
             style: TextStyle(
               fontFamily: FontFamily.bold,
               fontSize: 16,
-              color: isGood
-                  ? AppThemeData.success400
-                  : AppThemeData.pending400,
+              color: isGood ? AppThemeData.success400 : AppThemeData.pending400,
             ),
           ),
           const SizedBox(height: 18),
@@ -151,25 +158,25 @@ class _SecurityStatusCardState extends State<SecurityStatusCard>
           // Metrics
           _MetricRow(
             icon: SolarIconsBold.lockKeyhole,
-            label: 'Password Strength',
-            value: 'Strong',
-            valueColor: AppThemeData.success400,
+            label: 'Sentinel password',
+            value: widget.controller.sentinelPasswordSet.value
+                ? 'Configured'
+                : 'Not set',
+            valueColor: widget.controller.sentinelPasswordSet.value
+                ? AppThemeData.success400
+                : AppThemeData.pending400,
             isDark: isDark,
           ),
           const SizedBox(height: 10),
           _MetricRow(
             icon: SolarIconsBold.shieldKeyhole,
-            label: 'Vault Encryption',
-            value: 'Active',
-            valueColor: AppThemeData.success400,
-            isDark: isDark,
-          ),
-          const SizedBox(height: 10),
-          _MetricRow(
-            icon: SolarIconsBold.cloudUpload,
-            label: 'Last Backup',
-            value: '2 Days Ago',
-            valueColor: AppThemeData.success400,
+            label: 'Sentinel lock',
+            value: widget.controller.sentinelLocked.value
+                ? 'Locked'
+                : 'Unlocked',
+            valueColor: widget.controller.sentinelLocked.value
+                ? AppThemeData.success400
+                : AppThemeData.pending400,
             isDark: isDark,
           ),
           const SizedBox(height: 16),
@@ -199,8 +206,11 @@ class _SecurityStatusCardState extends State<SecurityStatusCard>
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Icon(Icons.arrow_forward_rounded,
-                      size: 15, color: AppThemeData.neonTeal),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 15,
+                    color: AppThemeData.neonTeal,
+                  ),
                 ],
               ),
             ),
@@ -232,7 +242,11 @@ class _MetricRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: isDark ? AppThemeData.grey4 : AppThemeData.grey7),
+        Icon(
+          icon,
+          size: 16,
+          color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

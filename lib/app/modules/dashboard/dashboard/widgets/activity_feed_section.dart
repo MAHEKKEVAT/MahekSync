@@ -49,14 +49,20 @@ class ActivityFeedSection extends StatelessWidget {
                       height: 38,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [AppThemeData.neonPurple, AppThemeData.neonBlue],
+                          colors: [
+                            AppThemeData.neonPurple,
+                            AppThemeData.neonBlue,
+                          ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.history_rounded,
-                          size: 18, color: AppThemeData.primaryWhite),
+                      child: Icon(
+                        Icons.history_rounded,
+                        size: 18,
+                        color: AppThemeData.primaryWhite,
+                      ),
                     ),
                     spaceW(width: 14),
                     Flexible(
@@ -64,7 +70,9 @@ class ActivityFeedSection extends StatelessWidget {
                         title: 'Recent Activity',
                         fontSize: 17,
                         fontFamily: FontFamily.bold,
-                        color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+                        color: isDark
+                            ? AppThemeData.grey1
+                            : AppThemeData.grey10,
                         maxLine: 1,
                         textOverflow: TextOverflow.ellipsis,
                       ),
@@ -76,8 +84,10 @@ class ActivityFeedSection extends StatelessWidget {
                 GestureDetector(
                   onTap: onViewAll,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark
                           ? AppThemeData.surfaceElevated.withValues(alpha: 0.5)
@@ -104,7 +114,9 @@ class ActivityFeedSection extends StatelessWidget {
           if (activities.isEmpty)
             _EmptyActivity(isDark: isDark)
           else
-            ...activities.take(6).map((a) => _ActivityCard(activity: a, isDark: isDark)),
+            ...activities
+                .take(6)
+                .map((a) => _ActivityCard(activity: a, isDark: isDark)),
         ],
       ),
     );
@@ -115,74 +127,90 @@ class ActivityFeedSection extends StatelessWidget {
     var i = 0;
 
     for (final d in controller.latestDevices) {
+      final timestamp = d.createdAt?.toDate();
+      if (timestamp == null) continue;
       String? imgUrl;
       if (d.deviceImageUrls != null && d.deviceImageUrls!.isNotEmpty) {
         imgUrl = d.deviceImageUrls!.first;
       }
-      activities.add(_ActivityWithImage(
-        id: 'dev_$i',
-        title: d.deviceName ?? 'New Device',
-        description: '${d.brandName ?? ''} ${d.category ?? ''}'.trim(),
-        icon: Icons.devices_rounded,
-        accentColor: AppThemeData.neonTeal,
-        timestamp: d.createdAt?.toDate() ?? DateTime.now(),
-        category: 'New Device',
-        imageUrl: imgUrl,
-        statusIcon: Icons.arrow_forward_rounded,
-        statusColor: AppThemeData.grey5,
-      ));
+      activities.add(
+        _ActivityWithImage(
+          id: 'dev_$i',
+          title: d.deviceName ?? 'New Device',
+          description: '${d.brandName ?? ''} ${d.category ?? ''}'.trim(),
+          icon: Icons.devices_rounded,
+          accentColor: AppThemeData.neonTeal,
+          timestamp: timestamp,
+          category: 'New Device',
+          imageUrl: imgUrl,
+          statusIcon: Icons.arrow_forward_rounded,
+          statusColor: AppThemeData.grey5,
+        ),
+      );
       i++;
     }
 
     for (final p in controller.latestPurchases) {
+      final timestamp = p.createdAt?.toDate();
+      if (timestamp == null) continue;
       String? imgUrl;
       if (p.imageUrls != null && p.imageUrls!.isNotEmpty) {
         imgUrl = p.imageUrls!.first;
       }
-      activities.add(_ActivityWithImage(
-        id: 'pur_$i',
-        title: p.assetName ?? 'New Purchase',
-        description: p.formattedPrice,
-        icon: Icons.shopping_bag_rounded,
-        accentColor: AppThemeData.neonMint,
-        timestamp: DateTime.now(),
-        category: 'Purchased',
-        imageUrl: imgUrl,
-        statusIcon: null,
-        statusColor: AppThemeData.danger300,
-      ));
+      activities.add(
+        _ActivityWithImage(
+          id: 'pur_$i',
+          title: p.assetName ?? 'New Purchase',
+          description: p.formattedPrice,
+          icon: Icons.shopping_bag_rounded,
+          accentColor: AppThemeData.neonMint,
+          timestamp: timestamp,
+          category: 'Purchased',
+          imageUrl: imgUrl,
+          statusIcon: null,
+          statusColor: AppThemeData.danger300,
+        ),
+      );
       i++;
     }
 
     for (final r in controller.latestReminders) {
-      activities.add(_ActivityWithImage(
-        id: 'rem_$i',
-        title: r.name ?? 'Reminder',
-        description: r.importance ?? 'Normal',
-        icon: Icons.alarm_rounded,
-        accentColor: AppThemeData.neonOrange,
-        timestamp: r.expiryDate ?? DateTime.now(),
-        category: 'Reminder',
-        imageUrl: null,
-        statusIcon: Icons.check_circle_rounded,
-        statusColor: AppThemeData.success400,
-      ));
+      final timestamp = r.createdAt?.toDate();
+      if (timestamp == null) continue;
+      activities.add(
+        _ActivityWithImage(
+          id: 'rem_$i',
+          title: r.name ?? 'Reminder',
+          description: r.importance ?? 'Normal',
+          icon: Icons.alarm_rounded,
+          accentColor: AppThemeData.neonOrange,
+          timestamp: timestamp,
+          category: 'Reminder',
+          imageUrl: null,
+          statusIcon: Icons.check_circle_rounded,
+          statusColor: AppThemeData.success400,
+        ),
+      );
       i++;
     }
 
     for (final t in controller.latestTasks) {
-      activities.add(_ActivityWithImage(
-        id: 'task_$i',
-        title: t.title ?? 'Task',
-        description: t.priorityLabel,
-        icon: Icons.task_alt_rounded,
-        accentColor: AppThemeData.neonPurple,
-        timestamp: t.dueDate ?? DateTime.now(),
-        category: 'Task Completed',
-        imageUrl: null,
-        statusIcon: Icons.check_circle_rounded,
-        statusColor: AppThemeData.success400,
-      ));
+      final timestamp = t.updatedAt ?? t.createdAt;
+      if (timestamp == null) continue;
+      activities.add(
+        _ActivityWithImage(
+          id: 'task_$i',
+          title: t.title ?? 'Task',
+          description: t.priorityLabel,
+          icon: Icons.task_alt_rounded,
+          accentColor: AppThemeData.neonPurple,
+          timestamp: timestamp,
+          category: 'Task Completed',
+          imageUrl: null,
+          statusIcon: Icons.check_circle_rounded,
+          statusColor: AppThemeData.success400,
+        ),
+      );
       i++;
     }
 
@@ -262,18 +290,18 @@ class _ActivityCardState extends State<_ActivityCard> {
           decoration: BoxDecoration(
             color: _hovered
                 ? (widget.isDark
-                    ? AppThemeData.surfaceElevated
-                    : AppThemeData.grey2)
+                      ? AppThemeData.surfaceElevated
+                      : AppThemeData.grey2)
                 : (widget.isDark
-                    ? AppThemeData.surfaceMid.withValues(alpha: 0.3)
-                    : AppThemeData.grey2.withValues(alpha: 0.5)),
+                      ? AppThemeData.surfaceMid.withValues(alpha: 0.3)
+                      : AppThemeData.grey2.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _hovered
                   ? a.accentColor.withValues(alpha: 0.15)
                   : widget.isDark
-                      ? AppThemeData.surfaceBorder.withValues(alpha: 0.10)
-                      : AppThemeData.grey3.withValues(alpha: 0.3),
+                  ? AppThemeData.surfaceBorder.withValues(alpha: 0.10)
+                  : AppThemeData.grey3.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
@@ -305,7 +333,9 @@ class _ActivityCardState extends State<_ActivityCard> {
                       title: a.title,
                       fontSize: 12,
                       fontFamily: FontFamily.semiBold,
-                      color: widget.isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+                      color: widget.isDark
+                          ? AppThemeData.grey1
+                          : AppThemeData.grey10,
                       maxLine: 1,
                       textOverflow: TextOverflow.ellipsis,
                     ),
@@ -314,7 +344,9 @@ class _ActivityCardState extends State<_ActivityCard> {
                       title: '${a.category} \u00B7 ${a.timeAgo}',
                       fontSize: 10,
                       fontFamily: FontFamily.regular,
-                      color: widget.isDark ? AppThemeData.grey5 : AppThemeData.grey6,
+                      color: widget.isDark
+                          ? AppThemeData.grey5
+                          : AppThemeData.grey6,
                       maxLine: 1,
                       textOverflow: TextOverflow.ellipsis,
                     ),
@@ -333,9 +365,13 @@ class _ActivityCardState extends State<_ActivityCard> {
                   color: a.statusColor,
                 )
               else
-                Icon(Icons.arrow_forward_rounded,
-                    size: 16,
-                    color: widget.isDark ? AppThemeData.grey5 : AppThemeData.grey6),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: widget.isDark
+                      ? AppThemeData.grey5
+                      : AppThemeData.grey6,
+                ),
             ],
           ),
         ),
@@ -374,9 +410,11 @@ class _EmptyActivity extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.history_rounded,
-                size: 32,
-                color: isDark ? AppThemeData.grey7 : AppThemeData.grey5),
+            Icon(
+              Icons.history_rounded,
+              size: 32,
+              color: isDark ? AppThemeData.grey7 : AppThemeData.grey5,
+            ),
             spaceH(height: 8),
             TextCustom(
               title: 'No recent activity',

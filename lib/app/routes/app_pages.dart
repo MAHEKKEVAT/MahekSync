@@ -62,6 +62,7 @@ import '../modules/weather/bindings/weather_binding.dart';
 import '../modules/weather/views/weather_view.dart';
 import '../modules/youth_management/bindings/youth_management_binding.dart';
 import '../modules/copies_bar/bindings/copies_bar_binding.dart';
+import '../modules/pan_save/bindings/pan_save_binding.dart';
 import '../utils/auth_middleware.dart';
 
 part 'app_routes.dart';
@@ -181,6 +182,7 @@ class AppPages {
       screenBinding: YouthManagementBinding(),
     ),
     _dashboardPage(_Paths.COPIES_BAR, screenBinding: CopiesBarBinding()),
+    _dashboardPage(_Paths.panSave, screenBinding: PanSaveBinding()),
 
     GetPage(
       name: _Paths.CATEGORIES,

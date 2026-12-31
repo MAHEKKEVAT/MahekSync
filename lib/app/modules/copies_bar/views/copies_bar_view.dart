@@ -52,16 +52,19 @@ class CopiesBarView extends GetView<CopiesBarController> {
               const SizedBox(height: 18),
               Expanded(
                 child: mobile || tablet
-                    ? SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        child: Column(
-                          children: [
-                            _buildEditor(isDark, mobile),
-                            const SizedBox(height: 16),
-                            _buildSavedLinks(isDark, mobile),
-                            const SizedBox(height: 70),
-                          ],
-                        ),
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildEditor(isDark, mobile),
+                          const SizedBox(height: 16),
+                          Expanded(
+                            child: _buildSavedLinks(
+                              isDark,
+                              mobile,
+                              expand: true,
+                            ),
+                          ),
+                        ],
                       )
                     : Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -500,7 +503,8 @@ class CopiesBarView extends GetView<CopiesBarController> {
           ),
         );
       }
-      return ListView.separated(
+      final list = ListView.separated(
+        controller: scrollable ? controller.linksScrollController : null,
         shrinkWrap: !scrollable,
         physics: scrollable
             ? const BouncingScrollPhysics()
@@ -510,6 +514,15 @@ class CopiesBarView extends GetView<CopiesBarController> {
             const Divider(height: 1, thickness: 1, color: Color(0xFF2A2A2A)),
         itemBuilder: (_, index) => _copyTile(values[index], isDark, mobile),
       );
+      return scrollable
+          ? Scrollbar(
+              controller: controller.linksScrollController,
+              thumbVisibility: true,
+              trackVisibility: false,
+              interactive: true,
+              child: list,
+            )
+          : list;
     });
   }
 

@@ -71,23 +71,23 @@ class DashboardHomeController extends GetxController {
       vaultCount.value;
 
   int get totalModules => [
-        deviceCount,
-        purchaseCount,
-        subscriptionCount,
-        duesCount,
-        reminderCount,
-        taskCount,
-        vaultCount,
-      ].where((rx) => rx.value > 0).length;
+    deviceCount,
+    purchaseCount,
+    subscriptionCount,
+    duesCount,
+    reminderCount,
+    taskCount,
+    vaultCount,
+  ].where((rx) => rx.value > 0).length;
 
   int get highPriorityReminderCount =>
       latestReminders.where((r) => r.importance == 'HIGH').length;
 
-  int get overdueTaskCount =>
-      latestTasks.where((t) => t.isOverdue).length;
+  int get overdueTaskCount => latestTasks.where((t) => t.isOverdue).length;
 
-  int get oweDuesCount =>
-      latestDues.where((d) => d.dueType == DueType.owe).length;
+  int get oweDuesCount => latestDues
+      .where((d) => d.dueType == DueType.owe && !DueStatus.isSettled(d.status))
+      .length;
 
   int get overdueReminderCount =>
       latestReminders.where((r) => r.isExpired).length;
@@ -104,55 +104,113 @@ class DashboardHomeController extends GetxController {
   List<DuesTrackerModel> get expiringDues {
     final now = DateTime.now();
     final in7Days = now.add(const Duration(days: 7));
-    return latestDues.where((d) =>
-        !DueStatus.isSettled(d.status) &&
-        d.oweDate != null &&
-        d.oweDate!.isBefore(in7Days)).toList();
+    return latestDues
+        .where(
+          (d) =>
+              !DueStatus.isSettled(d.status) &&
+              d.oweDate != null &&
+              d.oweDate!.isBefore(in7Days),
+        )
+        .toList();
   }
 
-  List<ReminderModel> get urgentReminders =>
-      latestReminders.where((r) => r.importance == 'HIGH' || (r.isExpired)).toList();
+  List<ReminderModel> get urgentReminders => latestReminders
+      .where((r) => r.importance == 'HIGH' || (r.isExpired))
+      .toList();
 
   bool get hasTodayFocus =>
-      overdueTasks.isNotEmpty || expiringDues.isNotEmpty || urgentReminders.isNotEmpty;
+      overdueTasks.isNotEmpty ||
+      expiringDues.isNotEmpty ||
+      urgentReminders.isNotEmpty;
 
   String get todayFocusSummary {
     final parts = <String>[];
-    if (overdueTasks.isNotEmpty) parts.add('${overdueTasks.length} task overdue');
-    if (expiringDues.isNotEmpty) parts.add('${expiringDues.length} due pending');
-    if (urgentReminders.isNotEmpty) parts.add('${urgentReminders.length} reminder');
+    if (overdueTasks.isNotEmpty) {
+      parts.add('${overdueTasks.length} task overdue');
+    }
+    if (expiringDues.isNotEmpty) {
+      parts.add('${expiringDues.length} due pending');
+    }
+    if (urgentReminders.isNotEmpty) {
+      parts.add('${urgentReminders.length} reminder');
+    }
     return parts.isEmpty ? 'All clear for today!' : parts.join(', ');
   }
 
   // ── Life Overview (for LifeOverviewSection) ──────────────────
-  int get pendingTasks => latestTasks.where((t) => !(t.isCompleted ?? false)).length;
+  int get pendingTasks =>
+      latestTasks.where((t) => !(t.isCompleted ?? false)).length;
 
-  double get totalOweAmount =>
-      latestDues.where((d) => d.dueType == DueType.owe && d.amount != null).fold(0.0, (sum, d) => sum + d.amount!);
+  List<PersonalTaskModel> get todayTasks {
+    final now = DateTime.now();
+    return latestTasks.where((task) {
+      final due = task.dueDate;
+      return due != null &&
+          due.year == now.year &&
+          due.month == now.month &&
+          due.day == now.day;
+    }).toList();
+  }
 
-  double get totalOwedToMe =>
-      latestDues.where((d) => d.dueType == DueType.take && d.amount != null).fold(0.0, (sum, d) => sum + d.amount!);
+  int get completedTodayTasks =>
+      todayTasks.where((task) => task.isCompleted == true).length;
+
+  double get dailyTaskProgress {
+    if (todayTasks.isEmpty) return 0;
+    return completedTodayTasks / todayTasks.length;
+  }
+
+  double get totalOweAmount => latestDues
+      .where(
+        (d) =>
+            d.dueType == DueType.owe &&
+            !DueStatus.isSettled(d.status) &&
+            d.amount != null,
+      )
+      .fold(0.0, (sum, d) => sum + d.amount!);
+
+  double get totalOwedToMe => latestDues
+      .where(
+        (d) =>
+            d.dueType == DueType.take &&
+            !DueStatus.isSettled(d.status) &&
+            d.amount != null,
+      )
+      .fold(0.0, (sum, d) => sum + d.amount!);
 
   String get totalOweFormatted {
-    if (totalOweAmount >= 100000) return '\u20B9${(totalOweAmount / 100000).toStringAsFixed(1)}L';
-    if (totalOweAmount >= 1000) return '\u20B9${(totalOweAmount / 1000).toStringAsFixed(1)}K';
+    if (totalOweAmount >= 100000) {
+      return '\u20B9${(totalOweAmount / 100000).toStringAsFixed(1)}L';
+    }
+    if (totalOweAmount >= 1000) {
+      return '\u20B9${(totalOweAmount / 1000).toStringAsFixed(1)}K';
+    }
     return '\u20B9${totalOweAmount.toStringAsFixed(0)}';
   }
 
   String get totalOwedFormatted {
-    if (totalOwedToMe >= 100000) return '\u20B9${(totalOwedToMe / 100000).toStringAsFixed(1)}L';
-    if (totalOwedToMe >= 1000) return '\u20B9${(totalOwedToMe / 1000).toStringAsFixed(1)}K';
+    if (totalOwedToMe >= 100000) {
+      return '\u20B9${(totalOwedToMe / 100000).toStringAsFixed(1)}L';
+    }
+    if (totalOwedToMe >= 1000) {
+      return '\u20B9${(totalOwedToMe / 1000).toStringAsFixed(1)}K';
+    }
     return '\u20B9${totalOwedToMe.toStringAsFixed(0)}';
   }
 
   // ── Financial Snapshot (for FinancialSnapshotCard) ──────────
   String get monthlyPurchaseTotal {
     final now = DateTime.now();
-    final monthPurchases = latestPurchases.where((p) =>
-        p.purchaseDate != null &&
-        p.purchaseDate!.month == now.month &&
-        p.purchaseDate!.year == now.year);
-    final total = monthPurchases.fold<double>(0, (sum, p) => sum + (p.price ?? 0));
+    final monthPurchases = latestPurchases.where(
+      (p) =>
+          p.purchaseDate != null &&
+          p.purchaseDate!.month == now.month &&
+          p.purchaseDate!.year == now.year,
+    );
+    final total = monthPurchases.fold<double>(
+      0,
+      (sum, p) => sum + (p.price ?? 0),
+    );
     if (total >= 100000) return '\u20B9${(total / 100000).toStringAsFixed(1)}L';
     if (total >= 1000) return '\u20B9${(total / 1000).toStringAsFixed(1)}K';
     return '\u20B9${total.toStringAsFixed(0)}';
@@ -160,11 +218,13 @@ class DashboardHomeController extends GetxController {
 
   String get monthlyDueTotal {
     final now = DateTime.now();
-    final monthDues = latestDues.where((d) =>
-        !DueStatus.isSettled(d.status) &&
-        d.oweDate != null &&
-        d.oweDate!.month == now.month &&
-        d.oweDate!.year == now.year);
+    final monthDues = latestDues.where(
+      (d) =>
+          !DueStatus.isSettled(d.status) &&
+          d.oweDate != null &&
+          d.oweDate!.month == now.month &&
+          d.oweDate!.year == now.year,
+    );
     final total = monthDues.fold<double>(0, (sum, d) => sum + (d.amount ?? 0));
     if (total >= 100000) return '\u20B9${(total / 100000).toStringAsFixed(1)}L';
     if (total >= 1000) return '\u20B9${(total / 1000).toStringAsFixed(1)}K';
@@ -175,10 +235,7 @@ class DashboardHomeController extends GetxController {
   int get securityScore {
     int score = 0;
     if (sentinelPasswordSet.value) score += 40;
-    if (!sentinelLocked.value) score += 30;
-    if (deviceCount.value > 0) score += 10;
-    if (vaultCount.value > 0) score += 10;
-    if (contactCount.value > 0) score += 10;
+    if (sentinelLocked.value) score += 60;
     return score.clamp(0, 100);
   }
 
@@ -187,9 +244,7 @@ class DashboardHomeController extends GetxController {
   List<String> get securityTips {
     final tips = <String>[];
     if (!sentinelPasswordSet.value) tips.add('Set up Sentinel password');
-    if (sentinelLocked.value) tips.add('Unlock Sentinel access');
-    if (deviceCount.value == 0) tips.add('Add your first device');
-    if (vaultCount.value == 0) tips.add('Secure a vault item');
+    if (!sentinelLocked.value) tips.add('Lock Sentinel access');
     return tips;
   }
 
@@ -220,63 +275,179 @@ class DashboardHomeController extends GetxController {
     }
 
     var dReady = false, pReady = false, sReady = false, duReady = false;
-    var rReady = false, tReady = false, vReady = false, coReady = false, seReady = false;
+    var rReady = false,
+        tReady = false,
+        vReady = false,
+        coReady = false,
+        seReady = false;
 
-    _subs.add(DeviceFirestoreUtils.getUserDevices(ownerId).listen((items) {
-      deviceCount.value = items.length;
-      latestDevices.value = items.take(3).toList();
-      if (!dReady) { dReady = true; markReady(); }
-    }, onError: (_) { if (!dReady) { dReady = true; markReady(); } }));
+    _subs.add(
+      DeviceFirestoreUtils.getUserDevices(ownerId).listen(
+        (items) {
+          deviceCount.value = items.length;
+          latestDevices.value = items;
+          if (!dReady) {
+            dReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!dReady) {
+            dReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    _subs.add(PurchaseFirestoreUtils.getUserPurchases(ownerId).listen((items) {
-      purchaseCount.value = items.length;
-      latestPurchases.value = items.take(3).toList();
-      if (!pReady) { pReady = true; markReady(); }
-    }, onError: (_) { if (!pReady) { pReady = true; markReady(); } }));
+    _subs.add(
+      PurchaseFirestoreUtils.getUserPurchases(ownerId).listen(
+        (items) {
+          purchaseCount.value = items.length;
+          latestPurchases.value = items;
+          if (!pReady) {
+            pReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!pReady) {
+            pReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    _subs.add(SubscriptionFirestoreUtils.getUserSubscriptions(ownerId).listen((items) {
-      subscriptionCount.value = items.length;
-      latestSubscriptions.value = items.take(3).toList();
-      if (!sReady) { sReady = true; markReady(); }
-    }, onError: (_) { if (!sReady) { sReady = true; markReady(); } }));
+    _subs.add(
+      SubscriptionFirestoreUtils.getUserSubscriptions(ownerId).listen(
+        (items) {
+          subscriptionCount.value = items.length;
+          latestSubscriptions.value = items;
+          if (!sReady) {
+            sReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!sReady) {
+            sReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    _subs.add(DuesTrackerFirestoreUtils.getUserDues(ownerId).listen((items) {
-      duesCount.value = items.length;
-      latestDues.value = items.take(3).toList();
-      if (!duReady) { duReady = true; markReady(); }
-    }, onError: (_) { if (!duReady) { duReady = true; markReady(); } }));
+    _subs.add(
+      DuesTrackerFirestoreUtils.getUserDues(ownerId).listen(
+        (items) {
+          duesCount.value = items.length;
+          latestDues.value = items;
+          if (!duReady) {
+            duReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!duReady) {
+            duReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    _subs.add(ReminderFirestoreUtils.getUserReminders(ownerId).listen((items) {
-      reminderCount.value = items.length;
-      latestReminders.value = items.take(3).toList();
-      if (!rReady) { rReady = true; markReady(); }
-    }, onError: (_) { if (!rReady) { rReady = true; markReady(); } }));
+    _subs.add(
+      ReminderFirestoreUtils.getUserReminders(ownerId).listen(
+        (items) {
+          reminderCount.value = items.length;
+          latestReminders.value = items;
+          if (!rReady) {
+            rReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!rReady) {
+            rReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    _subs.add(PersonalTaskFirestoreUtils.getUserTasks(ownerId).listen((items) {
-      taskCount.value = items.length;
-      latestTasks.value = items.take(3).toList();
-      if (!tReady) { tReady = true; markReady(); }
-    }, onError: (_) { if (!tReady) { tReady = true; markReady(); } }));
+    _subs.add(
+      PersonalTaskFirestoreUtils.getUserTasks(ownerId).listen(
+        (items) {
+          taskCount.value = items.length;
+          latestTasks.value = items;
+          if (!tReady) {
+            tReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!tReady) {
+            tReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    _subs.add(VaultFirestoreUtils.getVaultItems(ownerId).listen((items) {
-      vaultCount.value = items.length;
-      latestVaultItems.value = items.take(3).toList();
-      if (!vReady) { vReady = true; markReady(); }
-    }, onError: (_) { if (!vReady) { vReady = true; markReady(); } }));
+    _subs.add(
+      VaultFirestoreUtils.getVaultItems(ownerId).listen(
+        (items) {
+          vaultCount.value = items.length;
+          latestVaultItems.value = items;
+          if (!vReady) {
+            vReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!vReady) {
+            vReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    _subs.add(MyContactsCrud.streamContacts().listen((items) {
-      contactCount.value = items.length;
-      latestContacts.value = items.take(3).toList();
-      if (!coReady) { coReady = true; markReady(); }
-    }, onError: (_) { if (!coReady) { coReady = true; markReady(); } }));
+    _subs.add(
+      MyContactsCrud.streamContacts().listen(
+        (items) {
+          contactCount.value = items.length;
+          latestContacts.value = items;
+          if (!coReady) {
+            coReady = true;
+            markReady();
+          }
+        },
+        onError: (_) {
+          if (!coReady) {
+            coReady = true;
+            markReady();
+          }
+        },
+      ),
+    );
 
-    SentinelFirestoreUtils.getCurrentSentinelAccess(ownerId).then((s) {
-      sentinelPasswordSet.value = s?.isPasswordSet ?? false;
-      sentinelLocked.value = s?.isLocked ?? false;
-      if (!seReady) { seReady = true; markReady(); }
-    }).catchError((_) {
-      if (!seReady) { seReady = true; markReady(); }
-    });
+    SentinelFirestoreUtils.getCurrentSentinelAccess(ownerId)
+        .then((s) {
+          sentinelPasswordSet.value = s?.isPasswordSet ?? false;
+          sentinelLocked.value = s?.isLocked ?? false;
+          if (!seReady) {
+            seReady = true;
+            markReady();
+          }
+        })
+        .catchError((_) {
+          if (!seReady) {
+            seReady = true;
+            markReady();
+          }
+        });
 
     Future.delayed(const Duration(seconds: 4), () {
       if (isLoading.value) isLoading.value = false;

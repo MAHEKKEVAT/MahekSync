@@ -38,6 +38,7 @@ class MahekConstant {
 
   static String jsonFileURL = "";
   static String googleMapKey = "AIzaSyBwI28ucDsERHEx5O6ybrmeKSoBY98tmmA";
+  static String geminiApiKey = "";
   static String distanceType = "KM";
   static String webNotificationKey = "";
   static String? countryCode = '+91';

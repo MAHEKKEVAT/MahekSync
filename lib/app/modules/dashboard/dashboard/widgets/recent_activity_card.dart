@@ -88,7 +88,9 @@ class RecentActivityCard extends StatelessWidget {
                         title: 'Recent Activity',
                         fontSize: 15,
                         fontFamily: FontFamily.bold,
-                        color: isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+                        color: isDark
+                            ? AppThemeData.grey1
+                            : AppThemeData.grey10,
                       ),
                     ],
                   ),
@@ -112,10 +114,12 @@ class RecentActivityCard extends StatelessWidget {
               if (activities.isEmpty)
                 _EmptyActivity(isDark: isDark)
               else
-                ...activities.take(5).map((activity) => _ActivityItem(
-                      activity: activity,
-                      isDark: isDark,
-                    )),
+                ...activities
+                    .take(5)
+                    .map(
+                      (activity) =>
+                          _ActivityItem(activity: activity, isDark: isDark),
+                    ),
             ],
           ),
         ],
@@ -128,54 +132,70 @@ class RecentActivityCard extends StatelessWidget {
     var i = 0;
 
     for (final d in controller.latestDevices) {
-      activities.add(DashboardActivityModel(
-        id: 'dev_$i',
-        title: d.deviceName ?? 'New Device',
-        description: '${d.brandName ?? ''} - ${d.category ?? ''}',
-        icon: Icons.devices_rounded,
-        accentColor: AppThemeData.neonTeal,
-        timestamp: d.createdAt?.toDate() ?? DateTime.now(),
-        category: 'device',
-      ));
+      final timestamp = d.createdAt?.toDate();
+      if (timestamp == null) continue;
+      activities.add(
+        DashboardActivityModel(
+          id: 'dev_$i',
+          title: d.deviceName ?? 'New Device',
+          description: '${d.brandName ?? ''} - ${d.category ?? ''}',
+          icon: Icons.devices_rounded,
+          accentColor: AppThemeData.neonTeal,
+          timestamp: timestamp,
+          category: 'device',
+        ),
+      );
       i++;
     }
 
     for (final p in controller.latestPurchases) {
-      activities.add(DashboardActivityModel(
-        id: 'pur_$i',
-        title: p.assetName ?? 'New Purchase',
-        description: p.formattedPrice,
-        icon: Icons.shopping_bag_rounded,
-        accentColor: AppThemeData.neonMint,
-        timestamp: DateTime.now(),
-        category: 'purchase',
-      ));
+      final timestamp = p.createdAt?.toDate();
+      if (timestamp == null) continue;
+      activities.add(
+        DashboardActivityModel(
+          id: 'pur_$i',
+          title: p.assetName ?? 'New Purchase',
+          description: p.formattedPrice,
+          icon: Icons.shopping_bag_rounded,
+          accentColor: AppThemeData.neonMint,
+          timestamp: timestamp,
+          category: 'purchase',
+        ),
+      );
       i++;
     }
 
     for (final r in controller.latestReminders) {
-      activities.add(DashboardActivityModel(
-        id: 'rem_$i',
-        title: r.name ?? 'Reminder',
-        description: r.importance ?? 'Normal priority',
-        icon: Icons.alarm_rounded,
-        accentColor: AppThemeData.neonOrange,
-        timestamp: r.expiryDate ?? DateTime.now(),
-        category: 'reminder',
-      ));
+      final timestamp = r.createdAt?.toDate();
+      if (timestamp == null) continue;
+      activities.add(
+        DashboardActivityModel(
+          id: 'rem_$i',
+          title: r.name ?? 'Reminder',
+          description: r.importance ?? 'Normal priority',
+          icon: Icons.alarm_rounded,
+          accentColor: AppThemeData.neonOrange,
+          timestamp: timestamp,
+          category: 'reminder',
+        ),
+      );
       i++;
     }
 
     for (final t in controller.latestTasks) {
-      activities.add(DashboardActivityModel(
-        id: 'task_$i',
-        title: t.title ?? 'Task',
-        description: t.priorityLabel,
-        icon: Icons.task_alt_rounded,
-        accentColor: AppThemeData.neonPurple,
-        timestamp: t.dueDate ?? DateTime.now(),
-        category: 'task',
-      ));
+      final timestamp = t.updatedAt ?? t.createdAt;
+      if (timestamp == null) continue;
+      activities.add(
+        DashboardActivityModel(
+          id: 'task_$i',
+          title: t.title ?? 'Task',
+          description: t.priorityLabel,
+          icon: Icons.task_alt_rounded,
+          accentColor: AppThemeData.neonPurple,
+          timestamp: timestamp,
+          category: 'task',
+        ),
+      );
       i++;
     }
 
@@ -189,10 +209,7 @@ class _ActivityItem extends StatelessWidget {
   final DashboardActivityModel activity;
   final bool isDark;
 
-  const _ActivityItem({
-    required this.activity,
-    required this.isDark,
-  });
+  const _ActivityItem({required this.activity, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -208,11 +225,7 @@ class _ActivityItem extends StatelessWidget {
               color: activity.accentColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(
-              activity.icon,
-              size: 15,
-              color: activity.accentColor,
-            ),
+            child: Icon(activity.icon, size: 15, color: activity.accentColor),
           ),
           const SizedBox(width: 10),
 

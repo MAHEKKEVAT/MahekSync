@@ -8,6 +8,7 @@ import 'package:maheksync/app/modules/generate_bill/controllers/generate_bill_co
 import 'package:maheksync/app/utils/app_colors.dart';
 import 'package:maheksync/app/utils/dark_theme_provider.dart';
 import 'package:maheksync/app/utils/font_family.dart';
+import 'package:maheksync/app/utils/mahek_responsive.dart';
 import 'package:maheksync/app/widgets/global_widgets.dart';
 import 'package:maheksync/app/widgets/text_field_widget.dart';
 import 'package:maheksync/app/widgets/text_widget.dart';
@@ -91,7 +92,9 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? AppThemeData.surfaceElevated : AppThemeData.grey2,
+                color: isDark
+                    ? AppThemeData.surfaceElevated
+                    : AppThemeData.grey2,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -106,19 +109,27 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Obx(() => TextCustom(
-                      title: controller.isEditMode.value ? 'Edit Bill' : 'New Bill',
-                      fontSize: 18,
-                      fontFamily: FontFamily.bold,
-                      color: isDark ? AppThemeData.primaryWhite : AppThemeData.grey10,
-                    )),
+                Obx(
+                  () => TextCustom(
+                    title: controller.isEditMode.value
+                        ? 'Edit Bill'
+                        : 'New Bill',
+                    fontSize: 18,
+                    fontFamily: FontFamily.bold,
+                    color: isDark
+                        ? AppThemeData.primaryWhite
+                        : AppThemeData.grey10,
+                  ),
+                ),
                 spaceH(height: 2),
-                Obx(() => TextCustom(
-                      title: 'Invoice #${controller.invoiceNumber.value}',
-                      fontSize: 12,
-                      fontFamily: FontFamily.regular,
-                      color: AppThemeData.primary50,
-                    )),
+                Obx(
+                  () => TextCustom(
+                    title: 'Invoice #${controller.invoiceNumber.value}',
+                    fontSize: 12,
+                    fontFamily: FontFamily.regular,
+                    color: AppThemeData.primary50,
+                  ),
+                ),
               ],
             ),
           ),
@@ -131,7 +142,9 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+        color: isDark
+            ? AppThemeData.surfaceElevated
+            : AppThemeData.primaryWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppThemeData.surfaceBorder : AppThemeData.grey3,
@@ -143,8 +156,11 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
         children: [
           Row(
             children: [
-              Icon(Icons.person_outline_rounded,
-                  size: 18, color: AppThemeData.primary50),
+              Icon(
+                Icons.person_outline_rounded,
+                size: 18,
+                color: AppThemeData.primary50,
+              ),
               spaceW(width: 8),
               TextCustom(
                 title: 'BILL TO',
@@ -166,14 +182,21 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                 color: AppThemeData.primary50.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(Icons.person_outline_rounded, color: AppThemeData.primary50, size: 18),
+              child: Icon(
+                Icons.person_outline_rounded,
+                color: AppThemeData.primary50,
+                size: 18,
+              ),
             ),
           ),
           spaceH(height: 16),
           Row(
             children: [
-              Icon(Icons.calendar_today_outlined,
-                  size: 18, color: AppThemeData.primary50),
+              Icon(
+                Icons.calendar_today_outlined,
+                size: 18,
+                color: AppThemeData.primary50,
+              ),
               spaceW(width: 8),
               TextCustom(
                 title: 'BILL DATE',
@@ -184,53 +207,60 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
             ],
           ),
           spaceH(height: 12),
-          Obx(() => GestureDetector(
-                onTap: () async {
-                  final date = await showDatePicker(
-                    context: context,
-                    initialDate: controller.billDate.value ?? DateTime.now(),
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2030),
-                  );
-                  if (date != null) {
-                    controller.billDate.value = date;
-                  }
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppThemeData.grey9 : AppThemeData.grey1,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppThemeData.primary50.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(Icons.calendar_today_outlined,
-                            color: AppThemeData.primary50, size: 18),
-                      ),
-                      spaceW(width: 12),
-                      TextCustom(
-                        title: controller.billDate.value != null
-                            ? '${controller.billDate.value!.day.toString().padLeft(2, '0')}/${controller.billDate.value!.month.toString().padLeft(2, '0')}/${controller.billDate.value!.year}'
-                            : 'Select date',
-                        fontSize: 14,
-                        fontFamily: FontFamily.regular,
-                        color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
-                      ),
-                    ],
+          Obx(
+            () => GestureDetector(
+              onTap: () async {
+                final date = await showDatePicker(
+                  context: context,
+                  initialDate: controller.billDate.value ?? DateTime.now(),
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime(2030),
+                );
+                if (date != null) {
+                  controller.billDate.value = date;
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? AppThemeData.grey9 : AppThemeData.grey1,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+                    width: 0.5,
                   ),
                 ),
-              )),
+                child: Row(
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppThemeData.primary50.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.calendar_today_outlined,
+                        color: AppThemeData.primary50,
+                        size: 18,
+                      ),
+                    ),
+                    spaceW(width: 12),
+                    TextCustom(
+                      title: controller.billDate.value != null
+                          ? '${controller.billDate.value!.day.toString().padLeft(2, '0')}/${controller.billDate.value!.month.toString().padLeft(2, '0')}/${controller.billDate.value!.year}'
+                          : 'Select date',
+                      fontSize: 14,
+                      fontFamily: FontFamily.regular,
+                      color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -240,7 +270,9 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+        color: isDark
+            ? AppThemeData.surfaceElevated
+            : AppThemeData.primaryWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppThemeData.surfaceBorder : AppThemeData.grey3,
@@ -252,8 +284,11 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
         children: [
           Row(
             children: [
-              Icon(Icons.list_alt_rounded,
-                  size: 18, color: AppThemeData.primary50),
+              Icon(
+                Icons.list_alt_rounded,
+                size: 18,
+                color: AppThemeData.primary50,
+              ),
               spaceW(width: 8),
               TextCustom(
                 title: 'ITEMS',
@@ -266,11 +301,13 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
           spaceH(height: 16),
           _buildItemsHeader(isDark),
           spaceH(height: 8),
-          Obx(() => Column(
-                children: List.generate(controller.items.length, (index) {
-                  return _buildItemRow(index, isDark);
-                }),
-              )),
+          Obx(
+            () => Column(
+              children: List.generate(controller.items.length, (index) {
+                return _buildItemRow(index, isDark);
+              }),
+            ),
+          ),
           spaceH(height: 12),
           _buildAddItemButton(isDark),
         ],
@@ -390,29 +427,34 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                         fontSize: 13,
                         color: isDark ? AppThemeData.grey6 : AppThemeData.grey5,
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+                          color: isDark
+                              ? AppThemeData.grey8
+                              : AppThemeData.grey3,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+                          color: isDark
+                              ? AppThemeData.grey8
+                              : AppThemeData.grey3,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(
-                          color: AppThemeData.primary50,
-                        ),
+                        borderSide: BorderSide(color: AppThemeData.primary50),
                       ),
                       filled: true,
-                      fillColor:
-                          isDark ? AppThemeData.grey9 : AppThemeData.primaryWhite,
+                      fillColor: isDark
+                          ? AppThemeData.grey9
+                          : AppThemeData.primaryWhite,
                     ),
                   ),
                 ),
@@ -420,7 +462,11 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
               spaceW(width: 8),
               Expanded(
                 flex: 2,
-                child: _buildPaymentMethodDropdown(index, isDark, controller.items[index]),
+                child: _buildPaymentMethodDropdown(
+                  index,
+                  isDark,
+                  controller.items[index],
+                ),
               ),
               spaceW(width: 8),
               SizedBox(
@@ -440,29 +486,34 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                       color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
                     ),
                     decoration: InputDecoration(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+                          color: isDark
+                              ? AppThemeData.grey8
+                              : AppThemeData.grey3,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+                          color: isDark
+                              ? AppThemeData.grey8
+                              : AppThemeData.grey3,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(
-                          color: AppThemeData.primary50,
-                        ),
+                        borderSide: BorderSide(color: AppThemeData.primary50),
                       ),
                       filled: true,
-                      fillColor:
-                          isDark ? AppThemeData.grey9 : AppThemeData.primaryWhite,
+                      fillColor: isDark
+                          ? AppThemeData.grey9
+                          : AppThemeData.primaryWhite,
                     ),
                   ),
                 ),
@@ -479,8 +530,9 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                       setRowState(() {});
                       controller.updateLiveGrandTotal();
                     },
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     style: TextStyle(
                       fontSize: 13,
                       color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
@@ -491,29 +543,34 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                         fontSize: 13,
                         color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+                          color: isDark
+                              ? AppThemeData.grey8
+                              : AppThemeData.grey3,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+                          color: isDark
+                              ? AppThemeData.grey8
+                              : AppThemeData.grey3,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(
-                          color: AppThemeData.primary50,
-                        ),
+                        borderSide: BorderSide(color: AppThemeData.primary50),
                       ),
                       filled: true,
-                      fillColor:
-                          isDark ? AppThemeData.grey9 : AppThemeData.primaryWhite,
+                      fillColor: isDark
+                          ? AppThemeData.grey9
+                          : AppThemeData.primaryWhite,
                     ),
                   ),
                 ),
@@ -553,102 +610,113 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
   }
 
   Widget _buildPaymentMethodDropdown(
-      int index, bool isDark, BillItemModel item) {
+    int index,
+    bool isDark,
+    BillItemModel item,
+  ) {
     return Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: isDark ? AppThemeData.grey9 : AppThemeData.primaryWhite,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
-              width: 0.5,
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: isDark ? AppThemeData.grey9 : AppThemeData.primaryWhite,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: isDark ? AppThemeData.grey8 : AppThemeData.grey3,
+          width: 0.5,
+        ),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<PaymentMethodModel>(
+          value:
+              controller.paymentMethods.any((m) => m.id == item.paymentMethodId)
+              ? controller.paymentMethods.firstWhere(
+                  (m) => m.id == item.paymentMethodId,
+                )
+              : null,
+          isExpanded: true,
+          isDense: true,
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 18,
+            color: isDark ? AppThemeData.grey5 : AppThemeData.grey6,
+          ),
+          hint: Text(
+            'Select',
+            style: TextStyle(
+              fontSize: 12,
+              color: isDark ? AppThemeData.grey6 : AppThemeData.grey5,
             ),
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<PaymentMethodModel>(
-              value: controller.paymentMethods
-                      .any((m) => m.id == item.paymentMethodId)
-                  ? controller.paymentMethods
-                      .firstWhere((m) => m.id == item.paymentMethodId)
-                  : null,
-              isExpanded: true,
-              isDense: true,
-              icon: Icon(Icons.keyboard_arrow_down_rounded,
-                  size: 18,
-                  color: isDark ? AppThemeData.grey5 : AppThemeData.grey6),
-              hint: Text(
-                'Select',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? AppThemeData.grey6 : AppThemeData.grey5,
-                ),
-              ),
-              dropdownColor:
-                  isDark ? AppThemeData.grey9 : AppThemeData.primaryWhite,
-              items: controller.paymentMethods.map((method) {
-                return DropdownMenuItem<PaymentMethodModel>(
-                  value: method,
-                  child: Row(
-                    children: [
-                      if (method.pIcon != null && method.pIcon!.isNotEmpty)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: Image.network(
-                            method.pIcon!,
+          dropdownColor: isDark
+              ? AppThemeData.grey9
+              : AppThemeData.primaryWhite,
+          items: controller.paymentMethods.map((method) {
+            return DropdownMenuItem<PaymentMethodModel>(
+              value: method,
+              child: Row(
+                children: [
+                  if (method.pIcon != null && method.pIcon!.isNotEmpty)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Image.network(
+                        method.pIcon!,
+                        width: 18,
+                        height: 18,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
                             width: 18,
                             height: 18,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                width: 18,
-                                height: 18,
-                                decoration: BoxDecoration(
-                                  color: AppThemeData.primary300
-                                      .withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Icon(Icons.payment_rounded,
-                                    size: 12, color: AppThemeData.primary300),
-                              );
-                            },
-                          ),
-                        )
-                      else
-                        Container(
-                          width: 18,
-                          height: 18,
-                          decoration: BoxDecoration(
-                            color:
-                                AppThemeData.primary300.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Icon(Icons.payment_rounded,
-                              size: 12, color: AppThemeData.primary300),
-                        ),
-                      spaceW(width: 6),
-                      Expanded(
-                        child: Text(
-                          method.pName ?? 'Unknown',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? AppThemeData.grey4
-                                : AppThemeData.grey7,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                            decoration: BoxDecoration(
+                              color: AppThemeData.primary300.withValues(
+                                alpha: 0.1,
+                              ),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Icon(
+                              Icons.payment_rounded,
+                              size: 12,
+                              color: AppThemeData.primary300,
+                            ),
+                          );
+                        },
                       ),
-                    ],
+                    )
+                  else
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: AppThemeData.primary300.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Icon(
+                        Icons.payment_rounded,
+                        size: 12,
+                        color: AppThemeData.primary300,
+                      ),
+                    ),
+                  spaceW(width: 6),
+                  Expanded(
+                    child: Text(
+                      method.pName ?? 'Unknown',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? AppThemeData.grey4 : AppThemeData.grey7,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                );
-              }).toList(),
-              onChanged: (method) {
-                controller.updateItemPaymentMethod(index, method);
-              },
-            ),
-          ),
-        );
+                ],
+              ),
+            );
+          }).toList(),
+          onChanged: (method) {
+            controller.updateItemPaymentMethod(index, method);
+          },
+        ),
+      ),
+    );
   }
 
   Widget _buildAddItemButton(bool isDark) {
@@ -667,8 +735,7 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_rounded,
-                size: 20, color: AppThemeData.primary50),
+            Icon(Icons.add_rounded, size: 20, color: AppThemeData.primary50),
             spaceW(width: 8),
             TextCustom(
               title: 'Add Item',
@@ -686,7 +753,9 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppThemeData.surfaceElevated : AppThemeData.primaryWhite,
+        color: isDark
+            ? AppThemeData.surfaceElevated
+            : AppThemeData.primaryWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppThemeData.surfaceBorder : AppThemeData.grey3,
@@ -708,7 +777,11 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                 color: AppThemeData.primary50.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(Icons.notes_rounded, color: AppThemeData.primary50, size: 18),
+              child: Icon(
+                Icons.notes_rounded,
+                color: AppThemeData.primary50,
+                size: 18,
+              ),
             ),
           ),
           spaceH(height: 16),
@@ -723,7 +796,11 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                 color: AppThemeData.primary50.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(Icons.account_balance_rounded, color: AppThemeData.primary50, size: 18),
+              child: Icon(
+                Icons.account_balance_rounded,
+                color: AppThemeData.primary50,
+                size: 18,
+              ),
             ),
           ),
           spaceH(height: 16),
@@ -738,7 +815,11 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                 color: AppThemeData.primary50.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(Icons.badge_outlined, color: AppThemeData.primary50, size: 18),
+              child: Icon(
+                Icons.badge_outlined,
+                color: AppThemeData.primary50,
+                size: 18,
+              ),
             ),
           ),
           spaceH(height: 20),
@@ -766,7 +847,9 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
                   title: 'Grand Total',
                   fontSize: 16,
                   fontFamily: FontFamily.bold,
-                  color: isDark ? AppThemeData.primaryWhite : AppThemeData.grey10,
+                  color: isDark
+                      ? AppThemeData.primaryWhite
+                      : AppThemeData.grey10,
                 ),
                 ValueListenableBuilder<double>(
                   valueListenable: controller.liveGrandTotal,
@@ -788,32 +871,50 @@ class _GenerateBillCreateViewState extends State<GenerateBillCreateView> {
   }
 
   Widget _buildSaveButton(bool isDark) {
-    return Obx(() => GestureDetector(
-          onTap: controller.isSaving.value ? null : () => controller.saveBill(),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              gradient: controller.isSaving.value
-                  ? null
-                  : AppThemeData.neonPurpleBlueGradient,
-              color: controller.isSaving.value ? AppThemeData.grey8 : null,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: controller.isSaving.value
-                  ? []
-                  : AppThemeData.neonGlow(AppThemeData.primary50, opacity: 0.3),
-            ),
-            child: Center(
-              child: controller.isSaving.value
-                  ? const MahekLoader(size: 22, showBranding: false)
-                  : TextCustom(
-                      title: controller.isEditMode.value ? 'Update Bill' : 'Save Bill',
-                      fontSize: 16,
-                      fontFamily: FontFamily.bold,
-                      color: Colors.white,
-                    ),
+    final isMobile = MahekResponsive.isMobile(context);
+    final buttonWidth = isMobile
+        ? double.infinity
+        : MahekResponsive.screenWidth(context).clamp(220.0, 260.0).toDouble();
+    return Align(
+      alignment: Alignment.centerRight,
+      child: SizedBox(
+        width: buttonWidth,
+        height: 48,
+        child: Obx(
+          () => GestureDetector(
+            onTap: controller.isSaving.value
+                ? null
+                : () => controller.saveBill(),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: controller.isSaving.value
+                    ? null
+                    : AppThemeData.neonPurpleBlueGradient,
+                color: controller.isSaving.value ? AppThemeData.grey8 : null,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: controller.isSaving.value
+                    ? []
+                    : AppThemeData.neonGlow(
+                        AppThemeData.primary50,
+                        opacity: 0.3,
+                      ),
+              ),
+              child: Center(
+                child: controller.isSaving.value
+                    ? const MahekLoader(size: 22, showBranding: false)
+                    : TextCustom(
+                        title: controller.isEditMode.value
+                            ? 'Update Bill'
+                            : 'Save Bill',
+                        fontSize: 16,
+                        fontFamily: FontFamily.bold,
+                        color: Colors.white,
+                      ),
+              ),
             ),
           ),
-        ));
+        ),
+      ),
+    );
   }
 }

@@ -48,17 +48,23 @@ class UpcomingTimelineSection extends StatelessWidget {
                     height: 38,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [AppThemeData.neonOrange, const Color(0xFFF97316)],
+                        colors: [
+                          AppThemeData.neonOrange,
+                          const Color(0xFFF97316),
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.schedule_rounded,
-                        size: 18, color: AppThemeData.primaryWhite),
+                    child: Icon(
+                      Icons.schedule_rounded,
+                      size: 18,
+                      color: AppThemeData.primaryWhite,
+                    ),
                   ),
-                   spaceW(width: 14),
-                   TextCustom(
+                  spaceW(width: 14),
+                  TextCustom(
                     title: 'Upcoming Timeline',
                     fontSize: 17,
                     fontFamily: FontFamily.bold,
@@ -70,8 +76,10 @@ class UpcomingTimelineSection extends StatelessWidget {
                 GestureDetector(
                   onTap: onViewAll,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark
                           ? AppThemeData.surfaceElevated.withValues(alpha: 0.5)
@@ -120,8 +128,11 @@ class UpcomingTimelineSection extends StatelessWidget {
                     color: AppThemeData.neonPurple,
                   ),
                   spaceW(width: 4),
-                  Icon(Icons.arrow_forward_rounded,
-                      size: 14, color: AppThemeData.neonPurple),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 14,
+                    color: AppThemeData.neonPurple,
+                  ),
                 ],
               ),
             ),
@@ -133,43 +144,63 @@ class UpcomingTimelineSection extends StatelessWidget {
 
   List<_TimelineItem> _buildTimeline() {
     final items = <_TimelineItem>[];
+    final now = DateTime.now();
 
     for (final r in controller.latestReminders) {
-      items.add(_TimelineItem(
-        title: r.name ?? 'Reminder',
-        subtitle: r.importance ?? 'Normal',
-        date: r.formattedExpiryDate,
-        time: _formatTime(r.expiryDate),
-        dateLabel: _formatDateLabel(r.expiryDate),
-        color: AppThemeData.neonOrange,
-        icon: Icons.alarm_rounded,
-      ));
+      if (r.expiryDate == null || !r.expiryDate!.isAfter(now) || r.isExpired) {
+        continue;
+      }
+      items.add(
+        _TimelineItem(
+          title: r.name ?? 'Reminder',
+          subtitle: r.importance ?? 'Normal',
+          date: r.formattedExpiryDate,
+          time: _formatTime(r.expiryDate),
+          dateLabel: _formatDateLabel(r.expiryDate),
+          color: AppThemeData.neonOrange,
+          icon: Icons.alarm_rounded,
+        ),
+      );
     }
 
     for (final d in controller.latestDues) {
-      items.add(_TimelineItem(
-        title: d.customerName ?? 'Payment',
-        subtitle: d.shortFormattedAmount,
-        date: d.shortOweDate,
-        time: '--:--',
-        dateLabel: d.shortOweDate,
-        color: DueType.isOwe(d.dueType)
-            ? AppThemeData.neonPink
-            : AppThemeData.neonMint,
-        icon: Icons.payment_rounded,
-      ));
+      if (d.oweDate == null ||
+          !d.oweDate!.isAfter(now) ||
+          DueStatus.isSettled(d.status)) {
+        continue;
+      }
+      items.add(
+        _TimelineItem(
+          title: d.customerName ?? 'Payment',
+          subtitle: d.shortFormattedAmount,
+          date: d.shortOweDate,
+          time: '--:--',
+          dateLabel: d.shortOweDate,
+          color: DueType.isOwe(d.dueType)
+              ? AppThemeData.neonPink
+              : AppThemeData.neonMint,
+          icon: Icons.payment_rounded,
+        ),
+      );
     }
 
     for (final t in controller.latestTasks) {
-      items.add(_TimelineItem(
-        title: t.title ?? 'Task',
-        subtitle: t.priorityLabel,
-        date: t.formattedDueDate,
-        time: _formatTime(t.dueDate),
-        dateLabel: _formatDateLabel(t.dueDate),
-        color: AppThemeData.neonPurple,
-        icon: Icons.task_alt_rounded,
-      ));
+      if (t.dueDate == null ||
+          !t.dueDate!.isAfter(now) ||
+          t.isCompleted == true) {
+        continue;
+      }
+      items.add(
+        _TimelineItem(
+          title: t.title ?? 'Task',
+          subtitle: t.priorityLabel,
+          date: t.formattedDueDate,
+          time: _formatTime(t.dueDate),
+          dateLabel: _formatDateLabel(t.dueDate),
+          color: AppThemeData.neonPurple,
+          icon: Icons.task_alt_rounded,
+        ),
+      );
     }
 
     items.sort((a, b) => a.date.compareTo(b.date));
@@ -178,7 +209,9 @@ class UpcomingTimelineSection extends StatelessWidget {
 
   String _formatTime(DateTime? date) {
     if (date == null) return '--:--';
-    final h = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final h = date.hour > 12
+        ? date.hour - 12
+        : (date.hour == 0 ? 12 : date.hour);
     final m = date.minute.toString().padLeft(2, '0');
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '${h.toString().padLeft(2, '0')}:$m $period';
@@ -195,7 +228,20 @@ class UpcomingTimelineSection extends StatelessWidget {
   }
 
   String _monthName(int month) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return months[month - 1];
   }
 }
@@ -241,18 +287,18 @@ class _TimelineCardState extends State<_TimelineCard> {
           decoration: BoxDecoration(
             color: _hovered
                 ? (widget.isDark
-                    ? AppThemeData.surfaceElevated
-                    : AppThemeData.grey2)
+                      ? AppThemeData.surfaceElevated
+                      : AppThemeData.grey2)
                 : (widget.isDark
-                    ? AppThemeData.surfaceMid.withValues(alpha: 0.35)
-                    : AppThemeData.grey2.withValues(alpha: 0.5)),
+                      ? AppThemeData.surfaceMid.withValues(alpha: 0.35)
+                      : AppThemeData.grey2.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _hovered
                   ? item.color.withValues(alpha: 0.2)
                   : widget.isDark
-                      ? AppThemeData.surfaceBorder.withValues(alpha: 0.10)
-                      : AppThemeData.grey3.withValues(alpha: 0.3),
+                  ? AppThemeData.surfaceBorder.withValues(alpha: 0.10)
+                  : AppThemeData.grey3.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
@@ -267,14 +313,18 @@ class _TimelineCardState extends State<_TimelineCard> {
                       title: item.dateLabel,
                       fontSize: 11,
                       fontFamily: FontFamily.semiBold,
-                      color: widget.isDark ? AppThemeData.grey3 : AppThemeData.grey8,
+                      color: widget.isDark
+                          ? AppThemeData.grey3
+                          : AppThemeData.grey8,
                     ),
                     spaceH(height: 2),
                     TextCustom(
                       title: item.date,
                       fontSize: 10,
                       fontFamily: FontFamily.regular,
-                      color: widget.isDark ? AppThemeData.grey6 : AppThemeData.grey5,
+                      color: widget.isDark
+                          ? AppThemeData.grey6
+                          : AppThemeData.grey5,
                     ),
                   ],
                 ),
@@ -319,7 +369,9 @@ class _TimelineCardState extends State<_TimelineCard> {
                       title: item.title,
                       fontSize: 13,
                       fontFamily: FontFamily.semiBold,
-                      color: widget.isDark ? AppThemeData.grey1 : AppThemeData.grey10,
+                      color: widget.isDark
+                          ? AppThemeData.grey1
+                          : AppThemeData.grey10,
                       maxLine: 1,
                       textOverflow: TextOverflow.ellipsis,
                     ),
@@ -328,7 +380,9 @@ class _TimelineCardState extends State<_TimelineCard> {
                       title: item.subtitle,
                       fontSize: 11,
                       fontFamily: FontFamily.regular,
-                      color: widget.isDark ? AppThemeData.grey5 : AppThemeData.grey6,
+                      color: widget.isDark
+                          ? AppThemeData.grey5
+                          : AppThemeData.grey6,
                       maxLine: 1,
                       textOverflow: TextOverflow.ellipsis,
                     ),
@@ -362,9 +416,11 @@ class _EmptyTimeline extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.event_available_rounded,
-                size: 36,
-                color: isDark ? AppThemeData.grey7 : AppThemeData.grey5),
+            Icon(
+              Icons.event_available_rounded,
+              size: 36,
+              color: isDark ? AppThemeData.grey7 : AppThemeData.grey5,
+            ),
             spaceH(height: 10),
             TextCustom(
               title: 'Nothing upcoming',

@@ -37,6 +37,8 @@ import 'package:maheksync/app/modules/weather/controllers/weather_controller.dar
 import 'package:maheksync/app/modules/weather/views/weather_view.dart';
 import 'package:maheksync/app/modules/youth_management/controllers/youth_management_controller.dart';
 import 'package:maheksync/app/modules/youth_management/views/youth_management_view.dart';
+import '../../pan_save/controllers/pan_save_controller.dart';
+import '../../pan_save/views/pan_save_view.dart';
 import 'package:maheksync/app/modules/copies_bar/controllers/copies_bar_controller.dart';
 import 'package:maheksync/app/modules/copies_bar/views/copies_bar_view.dart';
 
@@ -125,6 +127,11 @@ class DashboardController extends GetxController {
           title: 'Link Library'.tr,
           route: Routes.COPIES_BAR,
           svgIcon: 'assets/icons/ic_copy.svg',
+        ),
+        NavigationItem(
+          title: 'Pan Save'.tr,
+          route: Routes.panSave,
+          svgIcon: 'assets/icons/ic_contacts.svg',
         ),
       ],
     ),
@@ -427,6 +434,12 @@ class DashboardController extends GetxController {
           Get.put(CopiesBarController());
         }
         return const CopiesBarView();
+
+      case Routes.panSave:
+        if (!Get.isRegistered<PanSaveController>()) {
+          Get.put(PanSaveController());
+        }
+        return const PanSaveView();
 
       case Routes.SETTINGS:
         if (!Get.isRegistered<SettingsController>()) {
