@@ -37,10 +37,7 @@ const _panOnlyKeys = {
   'motherMiddleName',
 };
 
-const _passportOnlyKeys = {
-  'passportNumber',
-  'taxpayerIdentificationNumber',
-};
+const _passportOnlyKeys = {'passportNumber', 'taxpayerIdentificationNumber'};
 
 class PanDocument {
   PanDocument(this.name, this.bytes) {
@@ -178,11 +175,6 @@ class PanReadJob {
     if (MahekConstant.geminiApiKey.isNotEmpty) {
       return MahekConstant.geminiApiKey;
     }
-    const envKey = String.fromEnvironment('GEMINI_API_KEY');
-    if (envKey.isNotEmpty) {
-      MahekConstant.geminiApiKey = envKey;
-      return envKey;
-    }
     try {
       final doc = await FirebaseFirestore.instance
           .collection(CollectionName.secrets)
@@ -225,7 +217,8 @@ class PanReadJob {
         files,
         allowedKeys,
         apiKey,
-        onProgress: (p) => progress('Analyzing ${docType.label} with Gemini AI', p),
+        onProgress: (p) =>
+            progress('Analyzing ${docType.label} with Gemini AI', p),
       );
       if (geminiResult != null && geminiResult.values.isNotEmpty) {
         progress('Validating extracted details', 1.0);
@@ -304,10 +297,11 @@ class PanReadJob {
     http.Response? response;
     for (final model in models) {
       response = await http.post(
-        Uri.parse(
-          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+        Uri.https(
+          'generativelanguage.googleapis.com',
+          '/v1beta/models/$model:generateContent',
         ),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey},
         body: jsonEncode({
           'contents': [
             {'parts': parts},

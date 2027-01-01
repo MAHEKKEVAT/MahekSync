@@ -37,7 +37,7 @@ class MahekConstant {
   static String? selectedMap;
 
   static String jsonFileURL = "";
-  static String googleMapKey = "AIzaSyBwI28ucDsERHEx5O6ybrmeKSoBY98tmmA";
+  static String googleMapKey = "";
   static String geminiApiKey = "";
   static String distanceType = "KM";
   static String webNotificationKey = "";

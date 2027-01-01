@@ -1,0 +1,24 @@
+// Merge inside match /databases/{database}/documents in the deployed
+// Firestore ruleset. Remove any broader grant for /secrets first.
+match /secrets/{document} {
+  function owner() {
+    return request.auth != null
+      && exists(/databases/$(database)/documents/owners/$(request.auth.uid));
+  }
+  function validKey() {
+    return (document == 'googleAiStudio'
+        && request.resource.data.geminiKey is string)
+      || (document == 'googleMapApi'
+        && request.resource.data.googleMapKey is string)
+      || (document != 'googleAiStudio'
+        && document != 'googleMapApi'
+        && document.matches('^[A-Za-z][A-Za-z0-9_-]{0,63}$')
+        && request.resource.data.apiName is string
+        && request.resource.data.fieldName is string
+        && request.resource.data.fieldName.matches('^[A-Za-z][A-Za-z0-9_]{0,63}$')
+        && request.resource.data[request.resource.data.fieldName] is string);
+  }
+  allow read: if owner();
+  allow create, update: if owner() && validKey();
+  allow delete: if false;
+}

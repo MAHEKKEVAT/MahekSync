@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
+import 'package:maheksync/app/constant/collection_name.dart';
 import 'package:maheksync/app/constant/constants.dart';
 import 'package:maheksync/app/constant/show_toast.dart';
 import 'package:maheksync/app/models/smart_map_dashboard_model.dart';
@@ -104,11 +106,26 @@ class SmartMapDashboardController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _resolveGoogleMapKey();
     requestPermission();
     initializeLocation();
     searchController.addListener(() {
       searchQuery.value = searchController.text;
     });
+  }
+
+  Future<void> _resolveGoogleMapKey() async {
+    if (MahekConstant.googleMapKey.isNotEmpty) return;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection(CollectionName.secrets)
+          .doc('googleMapApi')
+          .get();
+      final key = doc.data()?['googleMapKey']?.toString().trim() ?? '';
+      if (key.isNotEmpty) {
+        MahekConstant.googleMapKey = key;
+      }
+    } catch (_) {}
   }
 
   Future<void> initializeLocation() async {

@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import 'package:image/image.dart' as img;
@@ -156,18 +158,50 @@ class _SplitPdfPanelState extends State<_SplitPdfPanel> {
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text(
-              'Split PDF (Every Page as ZIP)',
-              style: TextStyle(fontFamily: FontFamily.bold, fontSize: 17),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppThemeData.primary300.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppThemeData.primary300.withValues(alpha: 0.25),
+                ),
+              ),
+              child: const Icon(
+                Icons.folder_zip_outlined,
+                color: AppThemeData.primary300,
+                size: 24,
+              ),
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Upload a multi-page PDF to split each page into its own PDF inside a ZIP file.',
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Split PDF (Every Page as ZIP)',
+                    style: TextStyle(fontFamily: FontFamily.bold, fontSize: 17),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Upload a multi-page PDF to split each page into its own PDF inside a ZIP file.',
+                  ),
+                  if (error != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(width: 12),
             FilledButton.icon(
               onPressed: busy ? null : _pickAndSplit,
               icon: const Icon(Icons.folder_zip_outlined, size: 18),
@@ -177,13 +211,6 @@ class _SplitPdfPanelState extends State<_SplitPdfPanel> {
                     : 'Select PDF & Split to ZIP',
               ),
             ),
-            if (error != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
           ],
         ),
       ),
@@ -204,17 +231,34 @@ class PanCompressorDialog extends StatelessWidget {
       insetPadding: EdgeInsets.all(mobile ? 10 : 24),
       child: ConstrainedBox(
         constraints: BoxConstraints(
+          minWidth: 100,
+          minHeight: 100,
           maxWidth: wide ? squareSize : 820,
-          minHeight: wide ? squareSize * 0.88 : 0,
           maxHeight: wide ? squareSize : screen.height * 0.92,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
               child: Row(
                 children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppThemeData.primary300.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppThemeData.primary300.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.compress_rounded,
+                      color: AppThemeData.primary300,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
                       'PAN File Compressor',
@@ -231,6 +275,10 @@ class PanCompressorDialog extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            Divider(
+              height: 1,
+              color: Theme.of(context).dividerColor.withValues(alpha: 0.15),
             ),
             Flexible(
               child: SingleChildScrollView(
@@ -352,7 +400,9 @@ class _FilePanelState extends State<_FilePanel> {
   Future<void> select() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: pdf ? ['pdf'] : ['jpg', 'jpeg', 'png'],
+      allowedExtensions: pdf
+          ? ['pdf', 'jpg', 'jpeg', 'png', 'webp']
+          : ['jpg', 'jpeg', 'png'],
       withData: false,
       withReadStream: true,
     );
@@ -362,6 +412,21 @@ class _FilePanelState extends State<_FilePanel> {
       if (!mounted) return;
       setState(reset);
       await readSelection(file);
+      if (pdf &&
+          source != null &&
+          file.extension?.toLowerCase() != 'pdf') {
+        final doc = pw.Document();
+        final img = pw.MemoryImage(source!);
+        doc.addPage(
+          pw.Page(
+            pageFormat: PdfPageFormat.a4,
+            margin: pw.EdgeInsets.zero,
+            build: (_) => pw.Center(child: pw.Image(img, fit: pw.BoxFit.contain)),
+          ),
+        );
+        final pdfBytes = await doc.save();
+        if (mounted) setState(() => source = pdfBytes);
+      }
     } finally {
       await files.releaseSelection(file);
     }
@@ -416,7 +481,7 @@ class _FilePanelState extends State<_FilePanel> {
     if (mounted) setState(() {});
     final result = pdf
         ? await compressPanPdf(
-            data,
+            Uint8List.fromList(data),
             onCount: (count) {
               if (mounted) setState(() => pages = count);
             },
@@ -461,6 +526,15 @@ class _FilePanelState extends State<_FilePanel> {
     ],
   );
 
+  static const _pdfDocTypes = <(String label, String slug)>[
+    ('AADHAR CARD', 'aadhar_card'),
+    ('PAN CARD', 'pan_card'),
+    ('PASSPORT', 'passport'),
+    ('DRIVING LICENCE', 'driving_licence'),
+    ('12TH MARKSHEET', '12th_marksheet'),
+    ('LEAVING CERTIFICATE', 'leaving_certificate'),
+  ];
+
   Future<void> _promptAndDownload({
     Uint8List? customBytes,
     String? customExt,
@@ -472,43 +546,115 @@ class _FilePanelState extends State<_FilePanel> {
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
         .replaceAll(RegExp(r'^_+|_+$'), '');
-    final defaultStem = customSuffix != null
+    final isPdfDownload = pdf && customExt == null && customSuffix == null;
+    String selectedSlug = _pdfDocTypes.first.$2;
+    String buildStem(String slug) => first.isNotEmpty ? '${first}_$slug' : slug;
+
+    final defaultStem = isPdfDownload
+        ? buildStem(selectedSlug)
+        : customSuffix != null
         ? (first.isNotEmpty ? '${first}_$customSuffix' : 'pan_$customSuffix')
         : first.isNotEmpty
         ? switch (type) {
             PanFile.photo => '${first}_passport_photo',
             PanFile.signature => '${first}_sign_photo',
-            PanFile.pdf => '${first}_document',
+            PanFile.pdf => buildStem(selectedSlug),
           }
         : type.filename.substring(0, type.filename.length - ext.length - 1);
     final controller = TextEditingController(text: defaultStem)
       ..selection = TextSelection.collapsed(offset: defaultStem.length);
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Save File As'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: 'File name',
-            suffixText: '.$ext',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Theme.of(ctx).colorScheme.primary.withValues(
+                    alpha: 0.12,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.save_alt_rounded,
+                  size: 20,
+                  color: Theme.of(ctx).colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Text('Save File As'),
+            ],
+          ),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    labelText: 'File name',
+                    suffixText: '.$ext',
+                    filled: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onSubmitted: (v) => Navigator.pop(ctx, v),
+                ),
+                if (isPdfDownload) ...[
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedSlug,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Document Type',
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    items: [
+                      for (final item in _pdfDocTypes)
+                        DropdownMenuItem(
+                          value: item.$2,
+                          child: Text(item.$1),
+                        ),
+                    ],
+                    onChanged: (slug) {
+                      if (slug == null) return;
+                      setDialogState(() {
+                        selectedSlug = slug;
+                        final stem = buildStem(slug);
+                        controller.text = stem;
+                        controller.selection = TextSelection.collapsed(
+                          offset: stem.length,
+                        );
+                      });
+                    },
+                  ),
+                ],
+              ],
             ),
           ),
-          onSubmitted: (v) => Navigator.pop(ctx, v),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(ctx, controller.text),
+              icon: const Icon(Icons.download_rounded, size: 18),
+              label: const Text('Download'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Download'),
-          ),
-        ],
       ),
     );
     controller.dispose();
@@ -610,7 +756,7 @@ class _FilePanelState extends State<_FilePanel> {
             const SizedBox(height: 6),
             Text(
               pdf
-                  ? 'PDF  •  ≤ 300 KB total. Pages are rendered as images.'
+                  ? 'PDF / Image  •  ≤ 300 KB total. Exports as PDF.'
                   : 'JPEG  •  ${type.width} × ${type.height} px  •  200 DPI  •  ≤ ${type.kb} KB',
             ),
             const SizedBox(height: 12),
@@ -636,7 +782,7 @@ class _FilePanelState extends State<_FilePanel> {
               Text('Original  ${size(source!.length)}'),
               if (pdf) ...[
                 const SizedBox(height: 12),
-                _PdfPreview(bytes: output ?? source!),
+                _PdfPreview(bytes: Uint8List.fromList(output ?? source!)),
               ],
               if (!pdf) ...[
                 const SizedBox(height: 12),
@@ -696,12 +842,6 @@ class _FilePanelState extends State<_FilePanel> {
                     icon: const Icon(Icons.download_rounded, size: 18),
                     label: Text(pdf ? 'Download PDF' : 'Download'),
                   ),
-                  if (pdf && source != null)
-                    OutlinedButton.icon(
-                      onPressed: busy ? null : _splitPdfToZip,
-                      icon: const Icon(Icons.folder_zip_outlined, size: 18),
-                      label: const Text('Split PDF (ZIP)'),
-                    ),
                 ],
               ),
             ],

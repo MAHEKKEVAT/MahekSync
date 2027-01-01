@@ -41,6 +41,8 @@ import '../../pan_save/controllers/pan_save_controller.dart';
 import '../../pan_save/views/pan_save_view.dart';
 import 'package:maheksync/app/modules/copies_bar/controllers/copies_bar_controller.dart';
 import 'package:maheksync/app/modules/copies_bar/views/copies_bar_view.dart';
+import 'package:maheksync/app/modules/api_configuration/views/api_configuration_view.dart';
+import 'package:maheksync/app/modules/api_configuration/controllers/api_configuration_controller.dart';
 
 import '../../../utils/app_colors.dart';
 import '../../../utils/font_family.dart';
@@ -169,6 +171,11 @@ class DashboardController extends GetxController {
     NavigationSection(
       title: 'SETTINGS'.tr,
       items: [
+        NavigationItem(
+          title: 'API Configuration'.tr,
+          route: Routes.apiConfiguration,
+          svgIcon: 'assets/icons/ic_password.svg',
+        ),
         NavigationItem(
           title: 'Settings'.tr,
           route: Routes.SETTINGS,
@@ -446,6 +453,11 @@ class DashboardController extends GetxController {
           Get.put(SettingsController());
         }
         return const SettingsView();
+      case Routes.apiConfiguration:
+        if (!Get.isRegistered<ApiConfigurationController>()) {
+          Get.put(ApiConfigurationController());
+        }
+        return const ApiConfigurationView();
       case Routes.POLICY_SETTINGS:
         return const PolicySettingsView();
       default:

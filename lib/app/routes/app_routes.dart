@@ -12,6 +12,7 @@ abstract class Routes {
   static const WARRANTY_TRACKER = _Paths.WARRANTY_TRACKER;
   static const EXPENSES = _Paths.EXPENSES;
   static const SETTINGS = _Paths.SETTINGS;
+  static const apiConfiguration = _Paths.apiConfiguration;
   static const SUPPORT = _Paths.SUPPORT;
   static const SIGN_UP = _Paths.SIGN_UP;
   static const ADD_NEW_DEVICES = _Paths.ADD_NEW_DEVICES;
@@ -62,6 +63,7 @@ abstract class _Paths {
   static const WARRANTY_TRACKER = '/dashboard/warranty-tracker';
   static const EXPENSES = '/dashboard/expenses';
   static const SETTINGS = '/dashboard/settings';
+  static const apiConfiguration = '/api-configuration';
   static const SUPPORT = '/dashboard/support';
   static const SIGN_UP = '/sign-up';
   static const ADD_NEW_DEVICES = '/add-new-devices';
